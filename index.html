@@ -5,112 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
 <meta name="description" content="REAKSI - Platform video pendek untuk berbagi kreativitas, hiburan, musik, dan momen bersama.">
-
 <title>REAKSI - Video Pendek</title>
 
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.json">
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 </head>
+
 <body>
 
 <header class="topbar">
     <a href="index.html" class="logo">REAKSI<span>.</span></a>
-
     <nav class="top-nav">
         <a href="#" class="active">Untuk Anda</a>
         <a href="#">Mengikuti</a>
     </nav>
-
     <a href="search.html" class="search-icon">⌕</a>
 </header>
 
 <main class="video-feed" id="videoFeed">
+    <p id="feedStatus" style="text-align:center;padding:20px">
+        Memuat video REAKSI...
+    </p>
 
+    <!-- Video contoh -->
     <section class="video-card">
-
-        <video
-            class="video-player"
-            loop
-            muted
-            playsinline
-            preload="metadata">
-
-            <source
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-            type="video/mp4">
-
+        <video class="video-player" loop muted playsinline preload="metadata">
+            <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
             Browser kamu tidak mendukung video.
         </video>
 
         <div class="video-info">
             <h3>@romanyosi</h3>
-
-            <p>
-                Selamat datang di REAKSI!
-                Platform berbagi video pendek.
-            </p>
-
-            <p class="music">
-                ♫ Suara asli - Roman Yosi
-            </p>
+            <p>Selamat datang di REAKSI! Platform berbagi video pendek.</p>
+            <p class="music">♫ Suara asli - Roman Yosi</p>
         </div>
 
         <div class="video-actions">
-
-            <a href="profile.html" class="avatar">
-                RY
-            </a>
-
-            <button class="like-btn"
-            onclick="likeVideo(this)">
-                ♥
-                <small>0</small>
+            <a href="profile.html" class="avatar">RY</a>
+            <button class="like-btn" onclick="likeVideo(this)">
+                ♥ <small>0</small>
             </button>
-
-            <button onclick="showComment()">
-                ●
-                <small>Komentar</small>
-            </button>
-
-            <button onclick="shareVideo()">
-                ↗
-                <small>Bagikan</small>
-            </button>
-
+            <button onclick="showComment()">● <small>Komentar</small></button>
+            <button onclick="shareVideo()">↗ <small>Bagikan</small></button>
         </div>
-
     </section>
-
 </main>
 
 <nav class="bottom-nav">
-
     <a href="index.html" class="selected">
-        <span>⌂</span>
-        <small>Beranda</small>
+        <span>⌂</span><small>Beranda</small>
     </a>
-
     <a href="search.html">
-        <span>⌕</span>
-        <small>Temukan</small>
+        <span>⌕</span><small>Temukan</small>
     </a>
-
     <a href="upload.html" class="upload-button">
         <span>＋</span>
     </a>
-
     <a href="messages.html">
-        <span>✉</span>
-        <small>Pesan</small>
+        <span>✉</span><small>Pesan</small>
     </a>
-
     <a href="profile.html">
-        <span>♙</span>
-        <small>Profil</small>
+        <span>♙</span><small>Profil</small>
     </a>
-
 </nav>
+
+<!-- Konfigurasi Firebase -->
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+    authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
+    projectId: "project-64e53280-0320-4925-817",
+    storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
+    messagingSenderId: "96614795621",
+    appId: "1:96614795621:web:12bbaf951f33951675798c",
+    measurementId: "G-MC8FJDJ7V6"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+window.db = firebase.firestore();
+window.auth = firebase.auth();
+</script>
 
 <script src="js/app.js"></script>
 
