@@ -61,70 +61,71 @@ function checkFirebase() {
 }
 
 // MEMBACA DATA VIDEO FIRESTORE
+// Pemuatan dan penampilan video ditangani oleh index.html.
+// Fungsi ini hanya untuk pemeriksaan koneksi.
 async function loadVideos() {
-    if (!window.db) return;
+    if (!window.db) {
+        console.warn("Firestore belum tersedia.");
+        return;
+    }
 
     try {
         const snapshot = await window.db
             .collection("videos")
-            .orderBy("createdAt", "desc")
+            .where("status", "==", "published")
             .limit(20)
             .get();
 
-        console.log("Jumlah dokumen video:", snapshot.size);
-
-        const status = document.getElementById("feedStatus");
-
-        if (status) {
-            status.textContent = snapshot.empty
-                ? "Belum ada video dari pengguna."
-                : "Data video berhasil dibaca dari Firebase.";
-        }
+        console.log(
+            "Jumlah video publik di REAKSI:",
+            snapshot.size
+        );
 
     } catch (error) {
-        console.error("Gagal membaca video:", error);
-
-        const status = document.getElementById("feedStatus");
-        if (status) {
-            status.textContent = "Belum dapat memuat data video.";
-        }
+        console.error(
+            "Gagal membaca data video:",
+            error
+        );
     }
 }
 
 // VIDEO OTOMATIS DIPUTAR
+// Tidak membuat observer kedua.
+// index.html sudah menangani autoplay video feed.
 function setupVideos() {
-    const videos = document.querySelectorAll(".video-player");
-
-    if (!("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            const video = entry.target;
-
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
-                video.play().catch(() => {});
-            } else {
-                video.pause();
-            }
-        });
-    }, {
-        threshold: [0.7]
-    });
-
-    videos.forEach(video => observer.observe(video));
+    console.log(
+        "Sistem pemutaran video dikelola oleh halaman."
+    );
 }
 
 // SERVICE WORKER
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js")
-            .catch(error => console.log("SW:", error));
+            .then(() => {
+                console.log("Service Worker REAKSI aktif.");
+            })
+            .catch(error => {
+                console.log("Service Worker:", error);
+            });
     });
 }
 
 // JALANKAN
 document.addEventListener("DOMContentLoaded", () => {
+
     checkFirebase();
-    loadVideos();
+
+    // Pemeriksaan Firestore hanya di Beranda
+    if (document.getElementById("videoFeed")) {
+        loadVideos();
+    }
+
     setupVideos();
+
 });
+
+// FUNGSI GLOBAL
+window.likeVideo = likeVideo;
+window.showComment = showComment;
+window.shareVideo = shareVideo;
