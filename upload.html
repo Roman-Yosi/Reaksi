@@ -4,16 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="Unggah video ke REAKSI.">
+<meta name="description" content="Unggah dan bagikan video ke REAKSI.">
 <title>Unggah Video - REAKSI</title>
 
 <link rel="stylesheet" href="css/style.css">
+
+<!-- FIREBASE SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <style>
 .upload-container {
     max-width: 600px;
     margin: auto;
-    padding: 90px 20px 40px;
+    padding: 90px 20px 110px;
 }
 
 .upload-container h2 {
@@ -26,12 +31,14 @@
 }
 
 .upload-input {
+    display: block;
     width: 100%;
     padding: 16px;
     background: #222;
     color: white;
     border: 1px solid #444;
     border-radius: 8px;
+    margin-top: 10px;
 }
 
 #preview {
@@ -51,9 +58,11 @@
     color: white;
     border: 1px solid #444;
     border-radius: 8px;
+    box-sizing: border-box;
 }
 
 .upload-button {
+    display: block;
     width: 100%;
     padding: 15px;
     margin-top: 15px;
@@ -88,9 +97,10 @@
     width: 0%;
     height: 100%;
     background: #ff3155;
+    transition: width .2s;
 }
 
-#status {
+#progressText, #status {
     margin-top: 12px;
     font-size: 14px;
     color: #ddd;
@@ -108,6 +118,12 @@
 
 #result a {
     color: #65dc91;
+}
+
+.notice {
+    color: #aaa;
+    font-size: 13px;
+    margin-top: 12px;
 }
 </style>
 </head>
@@ -128,11 +144,11 @@
         Bagikan momen dan kreativitasmu bersama REAKSI.
     </p>
 
-    <label for="videoFile">Pilih Video</label>
+    <label for="videoFile">Pilih Video dari Galeri</label>
 
     <input
         type="file"
-        accept="video/*"
+        accept="video/*,.mp4,.mov,.webm,.m4v"
         id="videoFile"
         class="upload-input"
     >
@@ -141,6 +157,7 @@
         id="preview"
         controls
         playsinline
+        preload="metadata"
         style="display:none">
     </video>
 
@@ -155,25 +172,24 @@
     <button
         class="upload-button"
         id="uploadButton"
+        type="button"
         onclick="uploadVideo()">
         Unggah Video
     </button>
 
     <div class="progress-container" id="progressContainer">
-
         <div class="progress-track">
             <div class="progress-bar" id="progressBar"></div>
         </div>
-
         <p id="progressText">0%</p>
-
     </div>
 
-    <p id="status" role="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
 
     <div id="result">
-
         <h3>Video berhasil diunggah!</h3>
+
+        <p id="databaseStatus" style="margin-top:10px"></p>
 
         <p style="margin-top:10px">
             Alamat video:
@@ -185,35 +201,81 @@
 
         <button
             class="upload-button"
+            type="button"
             onclick="copyVideoLink()">
             Salin Link Video
         </button>
 
+        <a href="index.html"
+           class="upload-button"
+           style="text-align:center;text-decoration:none;box-sizing:border-box">
+            Kembali ke Beranda
+        </a>
     </div>
+
+    <p class="notice">
+        Maksimum ukuran video 100 MB. Gunakan koneksi internet yang stabil.
+    </p>
 
 </main>
 
 <script>
-
-// ===================================
-// KONFIGURASI CLOUDINARY REAKSI
-// ===================================
+// =====================================
+// KONFIGURASI CLOUDINARY
+// =====================================
 
 const CLOUD_NAME = "nusulrbr";
 const UPLOAD_PRESET = "reaksi_video";
-
-// Maksimum ukuran video: 100 MB
 const MAX_SIZE = 100 * 1024 * 1024;
+
+// =====================================
+// KONFIGURASI FIREBASE
+// =====================================
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+    authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
+    projectId: "project-64e53280-0320-4925-817",
+    storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
+    messagingSenderId: "96614795621",
+    appId: "1:96614795621:web:12bbaf951f33951675798c",
+    measurementId: "G-MC8FJDJ7V6"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore();
+
+// =====================================
+// VARIABEL
+// =====================================
 
 let uploadedVideoURL = "";
 let previewURL = "";
-
-// ===================================
-// PILIH DAN PREVIEW VIDEO
-// ===================================
+let uploading = false;
 
 const videoInput = document.getElementById("videoFile");
 const preview = document.getElementById("preview");
+const uploadButton = document.getElementById("uploadButton");
+const statusText = document.getElementById("status");
+
+// =====================================
+// VALIDASI VIDEO
+// =====================================
+
+function isVideoFile(file) {
+    return file &&
+        (
+            file.type.startsWith("video/") ||
+            /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(file.name)
+        );
+}
+
+// =====================================
+// PREVIEW VIDEO GALERI
+// =====================================
 
 videoInput.addEventListener("change", function() {
 
@@ -224,16 +286,21 @@ videoInput.addEventListener("change", function() {
         previewURL = "";
     }
 
-    preview.style.display = "none";
+    preview.pause();
     preview.removeAttribute("src");
+    preview.load();
+    preview.style.display = "none";
+
+    uploadedVideoURL = "";
 
     document.getElementById("result").style.display = "none";
-    document.getElementById("status").textContent = "";
+    document.getElementById("progressContainer").style.display = "none";
+    statusText.textContent = "";
 
     if (!file) return;
 
-    if (!file.type.startsWith("video/")) {
-        alert("Pilih file video yang valid.");
+    if (!isVideoFile(file)) {
+        alert("File yang dipilih bukan video.");
         this.value = "";
         return;
     }
@@ -245,17 +312,40 @@ videoInput.addEventListener("change", function() {
     }
 
     previewURL = URL.createObjectURL(file);
-
     preview.src = previewURL;
     preview.style.display = "block";
 
+    statusText.textContent =
+        "Video siap diunggah: " +
+        file.name +
+        " (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
+
 });
 
-// ===================================
-// UPLOAD VIDEO KE CLOUDINARY
-// ===================================
+// =====================================
+// SIMPAN DATA VIDEO KE FIRESTORE
+// =====================================
+
+async function saveVideoToFirestore(videoURL, caption) {
+
+    const videoData = {
+        username: "romanyosi",
+        caption: caption,
+        videoUrl: videoURL,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        status: "published"
+    };
+
+    await db.collection("videos").add(videoData);
+}
+
+// =====================================
+// UPLOAD CLOUDINARY
+// =====================================
 
 function uploadVideo() {
+
+    if (uploading) return;
 
     const file = videoInput.files[0];
 
@@ -263,28 +353,42 @@ function uploadVideo() {
         .getElementById("caption")
         .value.trim();
 
-    const button = document.getElementById("uploadButton");
-    const status = document.getElementById("status");
-    const progressContainer = document.getElementById("progressContainer");
-    const progressBar = document.getElementById("progressBar");
-    const progressText = document.getElementById("progressText");
-
     if (!file) {
-        alert("Silakan pilih video terlebih dahulu.");
+        alert("Pilih video dari Galeri terlebih dahulu.");
         return;
     }
 
-    if (!file.type.startsWith("video/") || file.size > MAX_SIZE) {
-        alert("File video tidak valid atau melebihi 100 MB.");
+    if (!isVideoFile(file)) {
+        alert("File yang dipilih bukan video.");
         return;
     }
 
-    button.disabled = true;
-    button.textContent = "Mengunggah...";
+    if (file.size > MAX_SIZE) {
+        alert("Ukuran video maksimal 100 MB.");
+        return;
+    }
 
-    status.textContent = "Menghubungkan ke Cloudinary...";
+    if (!CLOUD_NAME || !UPLOAD_PRESET) {
+        statusText.textContent = "Konfigurasi Cloudinary belum lengkap.";
+        return;
+    }
+
+    uploading = true;
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Mengunggah...";
+
+    statusText.textContent = "Menghubungkan ke Cloudinary...";
+
+    const progressContainer =
+        document.getElementById("progressContainer");
+
+    const progressBar =
+        document.getElementById("progressBar");
+
+    const progressText =
+        document.getElementById("progressText");
+
     progressContainer.style.display = "block";
-
     progressBar.style.width = "0%";
     progressText.textContent = "0%";
 
@@ -298,7 +402,9 @@ function uploadVideo() {
 
     xhr.open(
         "POST",
-        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`
+        "https://api.cloudinary.com/v1_1/" +
+        CLOUD_NAME +
+        "/video/upload"
     );
 
     xhr.upload.addEventListener("progress", function(event) {
@@ -306,81 +412,127 @@ function uploadVideo() {
         if (event.lengthComputable) {
 
             const percent = Math.round(
-                (event.loaded / event.total) * 100
+                event.loaded / event.total * 100
             );
 
             progressBar.style.width = percent + "%";
             progressText.textContent = percent + "%";
 
+            statusText.textContent =
+                "Sedang mengunggah video... " + percent + "%";
         }
 
     });
 
-    xhr.onload = function() {
-
-        button.disabled = false;
-        button.textContent = "Unggah Video";
+    xhr.onload = async function() {
 
         let response;
 
         try {
             response = JSON.parse(xhr.responseText);
         } catch (error) {
-            status.textContent = "Respons server tidak valid.";
+            finishUpload();
+            statusText.textContent =
+                "Respons Cloudinary tidak dapat dibaca.";
             return;
         }
 
-        if (xhr.status >= 200 && xhr.status < 300) {
+        if (xhr.status < 200 || xhr.status >= 300) {
 
-            uploadedVideoURL = response.secure_url;
+            finishUpload();
 
-            status.textContent = "Upload berhasil.";
+            statusText.textContent =
+                "Cloudinary menolak upload: " +
+                (response.error?.message || "Kesalahan tidak diketahui.");
 
-            document.getElementById("videoLink").href =
-                uploadedVideoURL;
+            return;
+        }
 
-            document.getElementById("videoLink").textContent =
-                uploadedVideoURL;
+        uploadedVideoURL = response.secure_url;
 
-            document.getElementById("result").style.display =
-                "block";
+        statusText.textContent =
+            "Video berhasil diunggah. Menyimpan data ke Firestore...";
 
-        } else {
+        document.getElementById("videoLink").href =
+            uploadedVideoURL;
 
-            status.textContent =
-                "Upload gagal: " +
-                (response.error?.message || "Terjadi kesalahan.");
+        document.getElementById("videoLink").textContent =
+            uploadedVideoURL;
+
+        document.getElementById("result").style.display = "block";
+
+        try {
+
+            await saveVideoToFirestore(uploadedVideoURL, caption);
+
+            document.getElementById("databaseStatus").textContent =
+                "Data video berhasil disimpan ke Firestore.";
+
+            statusText.textContent =
+                "Upload dan penyimpanan data berhasil!";
+
+        } catch (error) {
+
+            console.error("Firestore:", error);
+
+            document.getElementById("databaseStatus").textContent =
+                "Video sudah tersimpan di Cloudinary, tetapi data Firestore gagal disimpan: " +
+                error.message;
+
+            statusText.textContent =
+                "Video berhasil diunggah, tetapi penyimpanan database gagal. Periksa aturan keamanan Firestore.";
 
         }
 
+        finishUpload();
     };
 
     xhr.onerror = function() {
 
-        button.disabled = false;
-        button.textContent = "Unggah Video";
+        finishUpload();
 
-        status.textContent =
-            "Koneksi gagal. Periksa internet dan coba lagi.";
+        statusText.textContent =
+            "Koneksi gagal. Periksa internet HP dan coba lagi.";
 
     };
 
     xhr.onabort = function() {
 
-        button.disabled = false;
-        button.textContent = "Unggah Video";
+        finishUpload();
 
-        status.textContent = "Upload dibatalkan.";
+        statusText.textContent = "Upload dibatalkan.";
 
     };
 
+    xhr.ontimeout = function() {
+
+        finishUpload();
+
+        statusText.textContent =
+            "Waktu upload habis. Coba dengan koneksi lebih stabil.";
+
+    };
+
+    xhr.timeout = 600000;
+
     xhr.send(formData);
+}
+
+// =====================================
+// SELESAI UPLOAD
+// =====================================
+
+function finishUpload() {
+
+    uploading = false;
+    uploadButton.disabled = false;
+    uploadButton.textContent = "Unggah Video";
 
 }
 
-// ===================================
+// =====================================
 // SALIN LINK VIDEO
-// ===================================
+// =====================================
 
 async function copyVideoLink() {
 
@@ -400,6 +552,17 @@ async function copyVideoLink() {
 
 }
 
+// =====================================
+// BERSIHKAN PREVIEW
+// =====================================
+
+window.addEventListener("beforeunload", function() {
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+    }
+
+});
 </script>
 
 </body>
