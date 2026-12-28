@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Masuk atau daftar akun REAKSI.">
+<title>Masuk atau Daftar | REAKSI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #080808;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: #151515;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    padding: 30px 24px;
+    box-shadow: 0 10px 40px #0008;
+}
+
+.logo {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+.logo span {
+    color: #ff3155;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.tabs {
+    display: flex;
+    background: #222;
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #aaa;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    background: #ff3155;
+    color: white;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 13px;
+    color: #ddd;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #383838;
+    border-radius: 9px;
+    background: #222;
+    color: white;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    border-color: #ff3155;
+}
+
+.main-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: #ff3155;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 23px;
+    cursor: pointer;
+}
+
+.main-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.message {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    color: #ddd;
+    overflow-wrap: anywhere;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    color: #aaa;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back:hover {
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">RE<span>AK</span>SI</div>
+    <div class="subtitle">Masuk dan bagikan kreativitasmu.</div>
+
+    <div class="tabs">
+        <button id="loginTab" class="active" type="button">
+            Masuk
+        </button>
+        <button id="registerTab" type="button">
+            Daftar
+        </button>
+    </div>
+
+    <form id="authForm">
+
+        <div id="nameGroup" class="hidden">
+            <label for="username">Nama pengguna</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Contoh: romanyosi"
+                maxlength="30"
+                autocomplete="username"
+            >
+        </div>
+
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Masukkan email"
+            required
+            autocomplete="email"
+        >
+
+        <label for="password">Kata sandi</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="Minimal 6 karakter"
+            minlength="6"
+            required
+            autocomplete="current-password"
+        >
+
+        <button type="submit" class="main-button" id="submitButton">
+            Masuk
+        </button>
+
+    </form>
+
+    <div class="message" id="message"></div>
+
+    <a href="index.html" class="back">
+        ← Kembali ke Beranda REAKSI
+    </a>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+// KONFIGURASI FIREBASE REAKSI
+const firebaseConfig = {
+    apiKey: "AIzaSyDRpFta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+    authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
+    projectId: "project-64e53280-0320-4925-817",
+    storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
+    messagingSenderId: "96614795621",
+    appId: "1:96614795621:web:12bbaf951f33951675798c",
+    measurementId: "G-MC8FJDJ7V6"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+
+const authForm = document.getElementById("authForm");
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+const nameGroup = document.getElementById("nameGroup");
+const usernameInput = document.getElementById("username");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const submitButton = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+let mode = "login";
+
+function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#5ee69b" : "#ff8a9e";
+}
+
+function setMode(newMode) {
+    mode = newMode;
+
+    const isRegister = mode === "register";
+
+    loginTab.classList.toggle("active", !isRegister);
+    registerTab.classList.toggle("active", isRegister);
+
+    nameGroup.classList.toggle("hidden", !isRegister);
+    usernameInput.required = isRegister;
+
+    submitButton.textContent = isRegister ? "Buat Akun" : "Masuk";
+
+    passwordInput.autocomplete = isRegister
+        ? "new-password"
+        : "current-password";
+
+    showMessage("");
+}
+
+loginTab.addEventListener("click", () => setMode("login"));
+registerTab.addEventListener("click", () => setMode("register"));
+
+authForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const username = usernameInput.value.trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+
+    if (mode === "register" && !username) {
+        showMessage("Silakan masukkan nama pengguna.");
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage("Kata sandi minimal 6 karakter.");
+        return;
+    }
+
+    submitButton.disabled = true;
+    showMessage("Mohon tunggu...");
+
+    try {
+        if (mode === "register") {
+
+            const result = await auth.createUserWithEmailAndPassword(
+                email,
+                password
+            );
+
+            await result.user.updateProfile({
+                displayName: username
+            });
+
+            showMessage("Pendaftaran berhasil. Mengarahkan ke beranda...", true);
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 1000);
+
+        } else {
+
+            await auth.signInWithEmailAndPassword(email, password);
+
+            showMessage("Berhasil masuk. Mengarahkan ke beranda...", true);
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 800);
+        }
+
+    } catch (error) {
+
+        let errorText = "Terjadi kesalahan. Silakan coba kembali.";
+
+        switch (error.code) {
+            case "auth/email-already-in-use":
+                errorText = "Email sudah terdaftar. Silakan masuk.";
+                break;
+            case "auth/invalid-email":
+                errorText = "Format email tidak valid.";
+                break;
+            case "auth/weak-password":
+                errorText = "Kata sandi terlalu lemah.";
+                break;
+            case "auth/user-not-found":
+            case "auth/invalid-credential":
+            case "auth/wrong-password":
+                errorText = "Email atau kata sandi salah.";
+                break;
+            case "auth/network-request-failed":
+                errorText = "Koneksi internet bermasalah.";
+                break;
+            case "auth/operation-not-allowed":
+                errorText = "Metode Email/Password belum diaktifkan di Firebase.";
+                break;
+        }
+
+        showMessage(errorText);
+        submitButton.disabled = false;
+    }
+});
+
+// Jika pengguna sudah login, arahkan ke beranda.
+auth.onAuthStateChanged(function(user) {
+    if (user) {
+        // Pengguna yang sudah login tidak perlu masuk lagi.
+        // Halaman ini tetap bisa dibuka untuk mengelola akun.
+    }
+});
+</script>
+
+</body>
+</html>
