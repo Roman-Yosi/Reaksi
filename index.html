@@ -28,11 +28,11 @@ html, body {
     height: 100%;
     overflow: hidden;
     background: #080808;
-    color: white;
+    color: #fff;
     font-family: Arial, sans-serif;
 }
 
-a {
+a, button {
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -150,8 +150,8 @@ a {
     left: 0;
     right: 0;
     bottom: 0;
-    height: 45%;
-    background: linear-gradient(transparent, rgba(0,0,0,.78));
+    height: 48%;
+    background: linear-gradient(transparent, rgba(0,0,0,.85));
     pointer-events: none;
     z-index: 2;
 }
@@ -344,16 +344,16 @@ a {
 
 <header class="topbar">
 
-    <a href="index.html" class="logo">
+    <a href="./index.html" class="logo">
         REAKSI<span>.</span>
     </a>
 
     <nav class="top-nav">
-        <a href="index.html" class="active">Untuk Anda</a>
-        <a href="profile.html">Mengikuti</a>
+        <a href="./index.html" class="active">Untuk Anda</a>
+        <a href="./profile.html">Mengikuti</a>
     </nav>
 
-    <a href="search.html" class="search-icon" aria-label="Cari">
+    <a href="./search.html" class="search-icon" aria-label="Cari">
         ⌕
     </a>
 
@@ -369,26 +369,27 @@ a {
 
 <nav class="bottom-nav">
 
-    <a href="index.html" class="selected">
+    <a href="./index.html" class="selected">
         <span>⌂</span>
         <small>Beranda</small>
     </a>
 
-    <a href="search.html">
+    <a href="./search.html">
         <span>⌕</span>
         <small>Temukan</small>
     </a>
 
-    <a href="upload.html" class="upload-button" aria-label="Posting video">
+    <!-- TAB PLUS LANGSUNG MENUJU EDITOR VIDEO -->
+    <a href="./upload.html?v=3" class="upload-button" aria-label="Posting video">
         <span>＋</span>
     </a>
 
-    <a href="messages.html">
+    <a href="./messages.html">
         <span>✉</span>
         <small>Pesan</small>
     </a>
 
-    <a href="profile.html">
+    <a href="./profile.html">
         <span>♙</span>
         <small>Profil</small>
     </a>
@@ -445,9 +446,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     video.play().catch(function() {});
 
                 } else {
-
                     video.pause();
-
                 }
 
             });
@@ -471,7 +470,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         return element;
-
     }
 
     // BAGIKAN VIDEO
@@ -490,19 +488,14 @@ document.addEventListener("DOMContentLoaded", function() {
         try {
 
             if (navigator.share) {
-
                 await navigator.share(shareData);
 
             } else if (navigator.clipboard) {
-
                 await navigator.clipboard.writeText(shareUrl.href);
-
                 alert("Link video berhasil disalin!");
 
             } else {
-
                 window.prompt("Salin link video:", shareUrl.href);
-
             }
 
         } catch (error) {
@@ -510,9 +503,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (error.name !== "AbortError") {
                 console.error(error);
             }
-
         }
-
     }
 
     // MEMBUAT KARTU VIDEO
@@ -546,7 +537,6 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
                 video.pause();
             }
-
         });
 
         video.addEventListener("play", function() {
@@ -566,7 +556,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     "video-error",
                     "Video tidak dapat diputar. Periksa alamat video Cloudinary."
                 ));
-
             }
 
         }, { once: true });
@@ -578,6 +567,15 @@ document.addEventListener("DOMContentLoaded", function() {
 
         const username = String(data.username || "pengguna")
             .replace(/^@+/, "");
+
+        const avatar = createElement(
+            "a",
+            "avatar",
+            username.substring(0, 2).toUpperCase()
+        );
+
+        avatar.href = "./profile.html";
+        avatar.setAttribute("aria-label", "Lihat profil");
 
         info.appendChild(createElement(
             "h3",
@@ -604,7 +602,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 "video-hashtags",
                 String(data.hashtags)
             ));
-
         }
 
         info.appendChild(createElement(
@@ -616,14 +613,7 @@ document.addEventListener("DOMContentLoaded", function() {
         // TOMBOL AKSI
         const actions = createElement("div", "video-actions");
 
-        const avatar = createElement(
-            "a",
-            "avatar",
-            username.substring(0, 2).toUpperCase()
-        );
-
-        avatar.href = "profile.html";
-        avatar.setAttribute("aria-label", "Lihat profil");
+        actions.appendChild(avatar);
 
         // LIKE
         const likeButton = createElement("button", "like-btn");
@@ -648,7 +638,6 @@ document.addEventListener("DOMContentLoaded", function() {
             likeCount.textContent = liked
                 ? count + 1
                 : Math.max(0, count - 1);
-
         });
 
         // KOMENTAR
@@ -663,9 +652,7 @@ document.addEventListener("DOMContentLoaded", function() {
         ));
 
         commentButton.addEventListener("click", function() {
-
             alert("Fitur komentar REAKSI akan segera hadir.");
-
         });
 
         // BAGIKAN
@@ -680,12 +667,9 @@ document.addEventListener("DOMContentLoaded", function() {
         ));
 
         shareButton.addEventListener("click", function() {
-
             shareVideo(data);
-
         });
 
-        actions.appendChild(avatar);
         actions.appendChild(likeButton);
         actions.appendChild(commentButton);
         actions.appendChild(shareButton);
@@ -701,7 +685,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         return card;
-
     }
 
     // KEADAAN FEED KOSONG
@@ -732,13 +715,12 @@ document.addEventListener("DOMContentLoaded", function() {
             "＋ Posting Sekarang"
         );
 
-        uploadLink.href = "upload.html";
+        uploadLink.href = "./upload.html?v=3";
 
         content.appendChild(uploadLink);
         empty.appendChild(content);
 
         feed.appendChild(empty);
-
     }
 
     // MUAT VIDEO FIRESTORE
@@ -767,9 +749,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         id: doc.id,
                         ...data
                     });
-
                 }
-
             });
 
             videos.sort(function(a, b) {
@@ -785,26 +765,20 @@ document.addEventListener("DOMContentLoaded", function() {
                     : 0;
 
                 return timeB - timeA;
-
             });
 
             feedStatus.remove();
 
             if (videos.length === 0) {
-
                 showEmptyFeed();
-
                 return;
-
             }
 
             videos.forEach(function(data) {
-
                 feed.appendChild(createVideoCard(data));
-
             });
 
-            // BUKA VIDEO BERDASARKAN LINK
+            // BUKA VIDEO DARI LINK
             function openHashVideo() {
 
                 if (!window.location.hash) return;
@@ -818,7 +792,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (target) {
                     target.scrollIntoView();
                 }
-
             }
 
             setTimeout(openHashVideo, 300);
@@ -831,9 +804,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 error.code === "permission-denied"
                 ? "Akses video ditolak oleh Firestore. Periksa aturan keamanan."
                 : "Video belum dapat dimuat. Periksa koneksi internet dan aturan Firestore.";
-
         }
-
     }
 
     loadVideos();
