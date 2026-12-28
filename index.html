@@ -11,21 +11,91 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.json">
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: #080808;
+    color: white;
+}
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 58px;
+    background: rgba(8,8,8,.97);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    border-bottom: 1px solid #222;
+}
+
+.top-nav {
+    display: flex;
+    gap: 18px;
+}
+
+.top-nav a {
+    color: #999;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.top-nav a.active {
+    color: #d6ad55;
+    font-weight: bold;
+}
+
+.search-icon {
+    color: white;
+    font-size: 25px;
+    text-decoration: none;
+}
+
+.video-feed {
+    position: relative;
+    height: calc(100dvh - 118px);
+    margin-top: 58px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+}
+
+.video-feed::-webkit-scrollbar {
+    display: none;
+}
+
 .video-card {
     position: relative;
+    width: 100%;
+    height: calc(100dvh - 118px);
+    min-height: 450px;
     overflow: hidden;
+    background: #111;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
 }
 
 .video-player {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    display: block;
+    object-fit: contain;
+    background: #000;
     cursor: pointer;
 }
 
@@ -33,7 +103,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%,-50%);
     width: 65px;
     height: 65px;
     border-radius: 50%;
@@ -51,42 +121,158 @@
     display: flex;
 }
 
-#feedStatus {
-    color: white;
-    text-align: center;
-    padding: 25px 20px;
+.video-info {
+    position: absolute;
+    bottom: 15px;
+    left: 14px;
+    right: 82px;
+    z-index: 10;
+    text-shadow: 0 1px 4px #000;
 }
 
-.video-actions button {
+.video-info h3 {
+    font-size: 15px;
+    margin: 0 0 9px;
+    font-weight: bold;
+}
+
+.video-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 0 0 7px;
+}
+
+.video-info p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+.video-hashtags {
+    color: #d6ad55;
+}
+
+.video-music {
+    font-size: 12px !important;
+    margin-top: 10px !important;
+}
+
+.video-actions {
+    position: absolute;
+    right: 12px;
+    bottom: 22px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 19px;
+}
+
+.video-actions button,
+.video-actions a {
+    border: none;
+    background: transparent;
+    color: white;
+    text-decoration: none;
+    text-align: center;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    font-size: 27px;
+    padding: 3px;
+    text-shadow: 0 1px 5px #000;
+}
+
+.video-actions small {
+    display: block;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.video-actions .liked {
+    color: #ff4165;
+}
+
+.video-actions .avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #d6ad55;
+    color: #080808;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    border: 2px solid white;
+    text-shadow: none;
 }
 
 .video-actions button:active {
     transform: scale(.9);
 }
 
-.feed-empty {
-    color: white;
+#feedStatus {
+    color: #ddd;
     text-align: center;
-    padding: 40px 20px;
+    padding: 35px 20px;
+    font-size: 14px;
+}
+
+.feed-empty {
+    text-align: center;
+    padding: 70px 20px;
+    color: #ddd;
+}
+
+.feed-empty h3 {
+    color: #d6ad55;
 }
 
 .feed-empty a {
-    color: #fff;
-    text-decoration: underline;
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: #d6ad55;
+    color: #080808;
+    font-weight: bold;
+    text-decoration: none;
 }
 
-.video-info h3,
-.video-info p {
-    overflow-wrap: anywhere;
+.video-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px;
+    color: #ddd;
+    background: #111;
+    z-index: 3;
+}
+
+.bottom-nav {
+    z-index: 100;
+}
+
+@media(min-width:700px) {
+    .video-feed {
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .topbar {
+        padding-left: max(15px, calc((100% - 700px)/2));
+        padding-right: max(15px, calc((100% - 700px)/2));
+    }
 }
 </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
 <header class="topbar">
     <a href="index.html" class="logo">REAKSI<span>.</span></a>
 
@@ -98,18 +284,11 @@
     <a href="search.html" class="search-icon" aria-label="Cari">⌕</a>
 </header>
 
-<!-- VIDEO FEED -->
 <main class="video-feed" id="videoFeed">
-
-    <p id="feedStatus">
-        Memuat video REAKSI...
-    </p>
-
+    <p id="feedStatus">Memuat video REAKSI...</p>
 </main>
 
-<!-- NAVIGASI BAWAH -->
 <nav class="bottom-nav">
-
     <a href="index.html" class="selected">
         <span>⌂</span>
         <small>Beranda</small>
@@ -133,13 +312,11 @@
         <span>♙</span>
         <small>Profil</small>
     </a>
-
 </nav>
 
-<!-- FIREBASE -->
 <script>
 const firebaseConfig = {
-    apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+    apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vQ",
     authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
     projectId: "project-64e53280-0320-4925-817",
     storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
@@ -156,97 +333,86 @@ window.db = firebase.firestore();
 window.auth = firebase.auth();
 </script>
 
-<!-- SISTEM VIDEO REAKSI -->
 <script>
 document.addEventListener("DOMContentLoaded", function() {
 
     const feed = document.getElementById("videoFeed");
     const feedStatus = document.getElementById("feedStatus");
 
-    // Observer untuk autoplay video yang terlihat
     let videoObserver = null;
 
+    // AUTOPLAY VIDEO YANG TERLIHAT
     if ("IntersectionObserver" in window) {
-
         videoObserver = new IntersectionObserver(function(entries) {
 
             entries.forEach(function(entry) {
-
                 const video = entry.target;
 
                 if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
+                    document.querySelectorAll(".video-player").forEach(function(other) {
+                        if (other !== video) other.pause();
+                    });
+
                     video.play().catch(function() {});
                 } else {
                     video.pause();
                 }
-
             });
 
         }, {
             threshold: [0, 0.7, 1]
         });
-
     }
 
-    // Mengaktifkan interaksi setiap video
-    function setupVideo(video, card) {
-
-        const indicator = card.querySelector(".video-play-indicator");
-
-        video.addEventListener("click", function() {
-
-            if (video.paused) {
-                video.play().catch(function() {});
-            } else {
-                video.pause();
-            }
-
-        });
-
-        video.addEventListener("pause", function() {
-            indicator.classList.add("show");
-            indicator.textContent = "▶";
-        });
-
-        video.addEventListener("play", function() {
-            indicator.classList.remove("show");
-        });
-
-        if (videoObserver) {
-            videoObserver.observe(video);
-        }
-    }
-
-    // Membuat elemen tanpa memasukkan teks pengguna sebagai HTML
     function createElement(tag, className, text) {
-
         const element = document.createElement(tag);
 
-        if (className) {
-            element.className = className;
-        }
-
-        if (text !== undefined) {
-            element.textContent = text;
-        }
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
 
         return element;
     }
 
-    // Membuat kartu video
+    // TOMBOL BAGIKAN VIDEO
+    async function shareVideo(data, card) {
+        const shareUrl = new URL(window.location.href);
+        shareUrl.hash = "video-" + data.id;
+
+        const shareData = {
+            title: data.title || "Video REAKSI",
+            text: "Lihat video " + (data.username || "pengguna") + " di REAKSI!",
+            url: shareUrl.href
+        };
+
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareUrl.href);
+                alert("Link video berhasil disalin!");
+            } else {
+                window.prompt("Salin link video ini:", shareUrl.href);
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                console.error("Gagal membagikan:", error);
+            }
+        }
+    }
+
+    // MEMBUAT KARTU VIDEO
     function createVideoCard(data) {
 
         const card = createElement("section", "video-card");
+        card.id = "video-" + data.id;
 
         const video = createElement("video", "video-player");
 
+        video.src = data.videoUrl;
         video.loop = true;
         video.muted = true;
         video.playsInline = true;
-        video.controls = true;
         video.preload = "metadata";
-
-        video.src = data.videoUrl;
 
         const indicator = createElement(
             "div",
@@ -254,11 +420,42 @@ document.addEventListener("DOMContentLoaded", function() {
             "▶"
         );
 
-        // Informasi video
+        video.addEventListener("click", function() {
+            if (video.paused) {
+                video.play().catch(function() {});
+            } else {
+                video.pause();
+            }
+        });
+
+        video.addEventListener("play", function() {
+            indicator.classList.remove("show");
+        });
+
+        video.addEventListener("pause", function() {
+            indicator.classList.add("show");
+        });
+
+        video.addEventListener("error", function() {
+            const error = createElement(
+                "div",
+                "video-error",
+                "Video tidak dapat diputar. Periksa alamat video Cloudinary."
+            );
+            card.appendChild(error);
+        }, { once: true });
+
+        // INFORMASI VIDEO
         const info = createElement("div", "video-info");
 
-        const username = String(data.username || "pengguna");
-        const caption = String(data.caption || "");
+        const username = String(data.username || "pengguna")
+            .replace(/^@+/, "");
+
+        const title = createElement(
+            "p",
+            "video-title",
+            data.title || "Video REAKSI"
+        );
 
         const usernameHeading = createElement(
             "h3",
@@ -266,23 +463,31 @@ document.addEventListener("DOMContentLoaded", function() {
             "@" + username
         );
 
-        const captionText = createElement(
+        const description = createElement(
             "p",
             "",
-            caption
-        );
-
-        const music = createElement(
-            "p",
-            "music",
-            "♫ Suara asli - " + username
+            data.description || data.caption || ""
         );
 
         info.appendChild(usernameHeading);
-        info.appendChild(captionText);
-        info.appendChild(music);
+        info.appendChild(title);
+        info.appendChild(description);
 
-        // Tombol aksi
+        if (data.hashtags) {
+            info.appendChild(createElement(
+                "p",
+                "video-hashtags",
+                String(data.hashtags)
+            ));
+        }
+
+        info.appendChild(createElement(
+            "p",
+            "video-music",
+            "♫ Suara asli - " + username
+        ));
+
+        // TOMBOL AKSI
         const actions = createElement("div", "video-actions");
 
         const avatar = createElement(
@@ -292,10 +497,10 @@ document.addEventListener("DOMContentLoaded", function() {
         );
 
         avatar.href = "profile.html";
-        avatar.setAttribute("aria-label", "Lihat profil " + username);
+        avatar.setAttribute("aria-label", "Lihat profil");
 
+        // LIKE
         const likeButton = createElement("button", "like-btn");
-
         likeButton.type = "button";
         likeButton.appendChild(document.createTextNode("♥"));
 
@@ -308,47 +513,30 @@ document.addEventListener("DOMContentLoaded", function() {
         likeButton.appendChild(likeCount);
 
         likeButton.addEventListener("click", function() {
-            if (typeof window.likeVideo === "function") {
-                window.likeVideo(likeButton);
-            }
+            const liked = likeButton.classList.toggle("liked");
+            let count = Number(likeCount.textContent) || 0;
+
+            likeCount.textContent = liked
+                ? count + 1
+                : Math.max(0, count - 1);
         });
 
+        // KOMENTAR
         const commentButton = createElement("button", "", "●");
-
         commentButton.type = "button";
-
-        const commentLabel = createElement(
-            "small",
-            "",
-            "Komentar"
-        );
-
-        commentButton.appendChild(commentLabel);
+        commentButton.appendChild(createElement("small", "", "Komentar"));
 
         commentButton.addEventListener("click", function() {
-            if (typeof window.showComment === "function") {
-                window.showComment();
-            }
+            alert("Fitur komentar REAKSI akan segera hadir.");
         });
 
+        // BAGIKAN
         const shareButton = createElement("button", "", "↗");
-
         shareButton.type = "button";
-
-        const shareLabel = createElement(
-            "small",
-            "",
-            "Bagikan"
-        );
-
-        shareButton.appendChild(shareLabel);
+        shareButton.appendChild(createElement("small", "", "Bagikan"));
 
         shareButton.addEventListener("click", function() {
-
-            if (typeof window.shareVideo === "function") {
-                window.shareVideo();
-            }
-
+            shareVideo(data, card);
         });
 
         actions.appendChild(avatar);
@@ -361,26 +549,25 @@ document.addEventListener("DOMContentLoaded", function() {
         card.appendChild(info);
         card.appendChild(actions);
 
-        setupVideo(video, card);
+        if (videoObserver) {
+            videoObserver.observe(video);
+        }
 
         return card;
     }
 
-    // Mengambil video dari Firestore
+    // MEMUAT VIDEO DARI FIRESTORE
     async function loadVideos() {
 
         try {
-
             const snapshot = await window.db
                 .collection("videos")
                 .where("status", "==", "published")
                 .get();
 
-            // Urutkan video terbaru di bagian atas
             const videos = [];
 
             snapshot.forEach(function(doc) {
-
                 const data = doc.data();
 
                 if (
@@ -388,18 +575,14 @@ document.addEventListener("DOMContentLoaded", function() {
                     typeof data.videoUrl === "string" &&
                     data.videoUrl.startsWith("https://")
                 ) {
-
                     videos.push({
                         id: doc.id,
                         ...data
                     });
-
                 }
-
             });
 
             videos.sort(function(a, b) {
-
                 const timeA = a.createdAt && a.createdAt.toMillis
                     ? a.createdAt.toMillis()
                     : 0;
@@ -409,54 +592,64 @@ document.addEventListener("DOMContentLoaded", function() {
                     : 0;
 
                 return timeB - timeA;
-
             });
 
             feedStatus.remove();
 
             if (videos.length === 0) {
-
                 const empty = createElement("div", "feed-empty");
 
-                const message = createElement(
+                empty.appendChild(createElement(
+                    "h3",
+                    "",
+                    "Belum ada video"
+                ));
+
+                empty.appendChild(createElement(
                     "p",
                     "",
-                    "Belum ada video yang dipublikasikan."
-                );
+                    "Jadilah kreator pertama yang membagikan video di REAKSI."
+                ));
 
                 const uploadLink = createElement(
                     "a",
                     "",
-                    "Jadilah yang pertama mengunggah video!"
+                    "＋ Posting Sekarang"
                 );
 
                 uploadLink.href = "upload.html";
-
-                empty.appendChild(message);
                 empty.appendChild(uploadLink);
 
                 feed.appendChild(empty);
-
                 return;
             }
 
             videos.forEach(function(data) {
-
-                const card = createVideoCard(data);
-
-                feed.appendChild(card);
-
+                feed.appendChild(createVideoCard(data));
             });
 
-        } catch (error) {
+            // BUKA VIDEO TERTENTU JIKA ADA LINK DENGAN HASH
+            if (window.location.hash) {
+                const target = document.getElementById(
+                    decodeURIComponent(window.location.hash.substring(1))
+                );
 
+                if (target) {
+                    target.scrollIntoView();
+                }
+            }
+
+        } catch (error) {
             console.error("Gagal memuat video:", error);
 
             feedStatus.textContent =
-                "Video belum dapat dimuat. Periksa koneksi internet atau pengaturan Firestore.";
+                "Video belum dapat dimuat. Periksa koneksi internet dan aturan Firestore.";
 
+            if (error.code === "permission-denied") {
+                feedStatus.textContent =
+                    "Akses video ditolak oleh Firestore. Periksa aturan keamanan.";
+            }
         }
-
     }
 
     loadVideos();
@@ -464,7 +657,6 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
-<!-- JAVASCRIPT UTAMA -->
 <script src="js/app.js"></script>
 
 </body>
