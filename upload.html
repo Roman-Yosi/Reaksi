@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <meta name="description" content="Posting dan bagikan video di REAKSI.">
 <meta name="robots" content="noindex,nofollow">
-<title>Posting Video - REAKSI</title>
+<title>Posting - REAKSI</title>
 
 <link rel="stylesheet" href="css/style.css">
 
@@ -16,322 +16,486 @@
 
 <style>
 :root {
-    --gold: #d6ad55;
-    --bg: #080808;
-    --panel: #151515;
-    --muted: #999;
+    --gold:#d6ad55;
+    --bg:#080808;
+    --panel:#171717;
+    --muted:#999;
+    --border:#303030;
 }
 
 * {
-    box-sizing: border-box;
+    box-sizing:border-box;
 }
 
 body {
-    background: var(--bg);
-    color: white;
-    margin: 0;
+    margin:0;
+    background:#080808;
+    color:#fff;
+    font-family:Arial,sans-serif;
+}
+
+.topbar {
+    position:fixed;
+    z-index:50;
+    top:0;
+    left:0;
+    right:0;
+    height:60px;
+    background:#101010;
+    border-bottom:1px solid #292929;
+    display:flex;
+    align-items:center;
+    padding:0 22px;
+}
+
+.logo {
+    color:white;
+    text-decoration:none;
+    font-size:23px;
+    font-weight:900;
+}
+
+.logo span {
+    color:var(--gold);
+}
+
+.topbar-title {
+    margin-left:30px;
+    font-size:15px;
+    font-weight:700;
 }
 
 .post-container {
-    width: 100%;
-    max-width: 1100px;
-    margin: auto;
-    padding: 85px 20px 110px;
+    max-width:1120px;
+    margin:auto;
+    padding:95px 22px 120px;
 }
 
-.post-heading {
-    margin-bottom: 25px;
+.heading {
+    margin-bottom:25px;
 }
 
-.post-heading h1 {
-    font-size: 25px;
-    margin: 0 0 8px;
+.heading h1 {
+    font-size:26px;
+    margin:0 0 8px;
 }
 
-.post-heading p {
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0;
+.heading p {
+    color:var(--muted);
+    font-size:14px;
+    margin:0;
 }
 
-.post-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: 25px;
-    background: var(--panel);
-    border: 1px solid #292929;
-    border-radius: 12px;
-    padding: 22px;
+.login-warning {
+    display:none;
+    padding:14px;
+    margin-bottom:20px;
+    border:1px solid #725b2b;
+    border-radius:9px;
+    background:#211b10;
+    color:#f0d28c;
+    font-size:13px;
+    line-height:1.6;
 }
 
-.video-panel h3,
-.form-panel h3 {
-    margin: 0 0 15px;
-    font-size: 16px;
+.login-warning a {
+    color:var(--gold);
+    font-weight:bold;
 }
 
-.video-picker {
-    width: 100%;
-    min-height: 390px;
-    border: 2px dashed #555;
-    border-radius: 10px;
-    background: #0b0b0b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    cursor: pointer;
-    overflow: hidden;
-    position: relative;
-    text-align: center;
-    padding: 15px;
+.editor {
+    display:grid;
+    grid-template-columns:380px minmax(0,1fr);
+    gap:30px;
+    padding:26px;
+    background:#151515;
+    border:1px solid #292929;
+    border-radius:13px;
 }
 
-.video-picker:hover {
-    border-color: var(--gold);
+.section-title {
+    font-size:16px;
+    font-weight:800;
+    margin:0 0 17px;
 }
 
-.upload-icon {
-    font-size: 55px;
-    color: var(--gold);
-    margin-bottom: 12px;
+/* VIDEO AREA */
+
+.video-column {
+    min-width:0;
 }
 
-.video-picker strong {
-    font-size: 15px;
+.video-stage {
+    width:100%;
+    height:510px;
+    background:#090909;
+    border:1px dashed #555;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
 }
 
-.video-picker small {
-    color: #999;
-    margin-top: 9px;
-    font-size: 12px;
+.video-empty {
+    text-align:center;
+    padding:20px;
+}
+
+.video-empty .icon {
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    background:#292319;
+    color:var(--gold);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:35px;
+    margin:0 auto 20px;
+}
+
+.video-empty h3 {
+    font-size:16px;
+    margin:0 0 9px;
+}
+
+.video-empty p {
+    font-size:12px;
+    line-height:1.6;
+    color:#999;
+    margin:0 0 20px;
+}
+
+.choose-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--gold);
+    color:#111;
+    border:0;
+    border-radius:7px;
+    padding:12px 23px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.choose-button:hover {
+    background:#edc66e;
 }
 
 #videoInput {
-    display: none;
+    display:none;
 }
 
 #videoPreview {
-    display: none;
-    width: 100%;
-    max-height: 440px;
-    object-fit: contain;
-    background: #000;
+    display:none;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
 }
 
-.change-video {
-    display: none;
-    margin-top: 12px;
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #444;
-    border-radius: 7px;
-    background: #252525;
-    color: white;
-    cursor: pointer;
+.video-controls {
+    display:none;
+    margin-top:12px;
+    gap:9px;
+}
+
+.secondary-button {
+    flex:1;
+    padding:11px;
+    border:1px solid #444;
+    background:#252525;
+    color:#fff;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.secondary-button:hover {
+    border-color:var(--gold);
+}
+
+.video-note {
+    color:#888;
+    font-size:11px;
+    line-height:1.6;
+    margin-top:12px;
+}
+
+/* FORM */
+
+.details-column {
+    min-width:0;
 }
 
 .form-group {
-    margin-bottom: 19px;
+    margin-bottom:21px;
 }
 
 .form-group label {
-    display: block;
-    margin-bottom: 9px;
-    font-size: 14px;
-    font-weight: 700;
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    margin-bottom:9px;
 }
 
 .form-group input,
-.form-group textarea,
-.form-group select {
-    width: 100%;
-    background: #090909;
-    border: 1px solid #383838;
-    border-radius: 7px;
-    color: white;
-    padding: 13px;
-    font-size: 14px;
-    outline: none;
-    font-family: inherit;
+.form-group textarea {
+    display:block;
+    width:100%;
+    padding:14px;
+    background:#090909;
+    color:white;
+    border:1px solid #3a3a3a;
+    border-radius:8px;
+    outline:none;
+    font-size:14px;
+    font-family:inherit;
 }
 
 .form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-    border-color: var(--gold);
+.form-group textarea:focus {
+    border-color:var(--gold);
 }
 
 .form-group textarea {
-    min-height: 130px;
-    resize: vertical;
-    line-height: 1.6;
+    height:150px;
+    resize:vertical;
+    line-height:1.6;
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: #777;
-}
-
-.field-note {
-    color: #888;
-    font-size: 11px;
-    margin-top: 7px;
+    color:#777;
 }
 
 .counter {
-    color: #888;
-    text-align: right;
-    font-size: 11px;
-    margin-top: 5px;
+    text-align:right;
+    font-size:11px;
+    color:#888;
+    margin-top:6px;
+}
+
+.field-note {
+    font-size:11px;
+    color:#888;
+    line-height:1.6;
+    margin-top:7px;
 }
 
 .post-info {
-    background: #202020;
-    border-radius: 8px;
-    padding: 13px;
-    color: #bbb;
-    font-size: 12px;
-    line-height: 1.7;
-    margin-bottom: 18px;
+    padding:14px;
+    background:#202020;
+    border-radius:8px;
+    color:#aaa;
+    font-size:12px;
+    line-height:1.7;
+    margin-bottom:20px;
 }
 
 .post-info strong {
-    color: var(--gold);
+    color:var(--gold);
 }
 
+/* PROGRESS */
+
 .progress-container {
-    display: none;
-    margin: 18px 0;
+    display:none;
+    margin:18px 0;
 }
 
 .progress-track {
-    height: 8px;
-    width: 100%;
-    background: #333;
-    border-radius: 20px;
-    overflow: hidden;
+    height:8px;
+    border-radius:20px;
+    background:#333;
+    overflow:hidden;
 }
 
 .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--gold);
-    transition: width .2s;
+    height:100%;
+    width:0%;
+    background:var(--gold);
+    transition:width .2s;
 }
 
 .progress-text {
-    color: var(--gold);
-    font-size: 12px;
-    margin-top: 8px;
+    margin-top:9px;
+    color:var(--gold);
+    font-size:12px;
 }
 
+/* STATUS */
+
 .post-status {
-    display: none;
-    padding: 13px;
-    border-radius: 7px;
-    background: #222;
-    margin: 15px 0;
-    font-size: 13px;
-    line-height: 1.5;
+    display:none;
+    padding:13px;
+    margin:15px 0;
+    border-radius:8px;
+    background:#222;
+    font-size:13px;
+    line-height:1.6;
 }
 
 .post-status.success {
-    color: #8ee6a3;
+    color:#8ee6a3;
 }
 
 .post-status.error {
-    color: #ff8888;
+    color:#ff8888;
 }
 
 .post-status.info {
-    color: var(--gold);
+    color:var(--gold);
 }
+
+/* ACTIONS */
 
 .post-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 22px;
-}
-
-.post-button {
-    flex: 1;
-    padding: 15px;
-    border: none;
-    border-radius: 8px;
-    background: var(--gold);
-    color: #080808;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.post-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:25px;
 }
 
 .cancel-button {
-    padding: 15px 20px;
-    border: 1px solid #444;
-    border-radius: 8px;
-    background: #252525;
-    color: white;
-    text-decoration: none;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding:15px 22px;
+    border:1px solid #444;
+    border-radius:8px;
+    background:#252525;
+    color:#fff;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
 }
 
-.login-warning {
-    display: none;
-    padding: 15px;
-    border: 1px solid #5c4924;
-    border-radius: 8px;
-    background: #211b10;
-    color: #e5c77f;
-    margin-bottom: 20px;
-    font-size: 13px;
-    line-height: 1.6;
+.post-button {
+    flex:1;
+    padding:16px;
+    background:var(--gold);
+    color:#111;
+    border:0;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:900;
+    cursor:pointer;
+    transition:.2s;
 }
 
-.login-warning a {
-    color: var(--gold);
-    font-weight: bold;
+.post-button:hover:not(:disabled) {
+    background:#edc66e;
+    transform:translateY(-1px);
 }
 
-@media(max-width:750px) {
+.post-button:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav {
+    position:fixed;
+    z-index:60;
+    bottom:0;
+    left:0;
+    right:0;
+    height:65px;
+    background:#101010;
+    border-top:1px solid #303030;
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    padding-bottom:env(safe-area-inset-bottom);
+}
+
+.bottom-nav a {
+    color:#999;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:4px;
+    min-width:48px;
+    font-size:11px;
+}
+
+.bottom-nav a span {
+    font-size:23px;
+}
+
+.bottom-nav a.selected {
+    color:var(--gold);
+}
+
+.bottom-nav .upload-button span {
+    background:var(--gold);
+    color:#111;
+    width:43px;
+    height:29px;
+    border-radius:8px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:27px;
+    font-weight:bold;
+}
+
+/* MOBILE */
+
+@media(max-width:800px) {
     .post-container {
-        padding: 80px 12px 110px;
+        padding:82px 13px 105px;
     }
 
-    .post-card {
-        grid-template-columns: 1fr;
-        padding: 15px;
-        gap: 25px;
+    .editor {
+        grid-template-columns:1fr;
+        padding:16px;
+        gap:27px;
     }
 
-    .video-picker {
-        min-height: 300px;
+    .video-stage {
+        height:440px;
+        max-width:340px;
+        margin:auto;
     }
 
-    #videoPreview {
-        max-height: 380px;
+    .video-controls {
+        max-width:340px;
+        margin:12px auto 0;
     }
 
-    .post-heading h1 {
-        font-size: 22px;
+    .video-note {
+        max-width:340px;
+        margin:12px auto 0;
+    }
+
+    .heading h1 {
+        font-size:23px;
     }
 }
 
 @media(max-width:380px) {
-    .post-actions {
-        flex-direction: column;
+    .video-stage {
+        height:390px;
     }
 
+    .editor {
+        padding:12px;
+    }
+
+    .post-actions {
+        flex-direction:column-reverse;
+    }
+
+    .post-button,
     .cancel-button {
-        min-height: 45px;
+        width:100%;
+        text-align:center;
     }
 }
 </style>
@@ -341,13 +505,14 @@ body {
 
 <header class="topbar">
     <a href="index.html" class="logo">REAKSI<span>.</span></a>
+    <div class="topbar-title">Posting</div>
 </header>
 
 <main class="post-container">
 
-    <div class="post-heading">
-        <h1>Posting sekarang</h1>
-        <p>Bagikan video dan ceritakan momenmu bersama REAKSI.</p>
+    <div class="heading">
+        <h1>Posting video</h1>
+        <p>Bagikan video dan ceritakan momenmu kepada komunitas REAKSI.</p>
     </div>
 
     <div id="loginWarning" class="login-warning">
@@ -358,59 +523,87 @@ body {
 
     <form id="postForm">
 
-        <div class="post-card">
+        <div class="editor">
 
-            <!-- PILIH DAN PRATINJAU VIDEO -->
+            <!-- KOLOM VIDEO -->
 
-            <section class="video-panel">
+            <section class="video-column">
 
-                <h3>1. Pilih video</h3>
+                <h3 class="section-title">Video</h3>
 
-                <label for="videoInput" class="video-picker" id="videoPicker">
+                <div class="video-stage" id="videoStage">
 
-                    <div id="pickerContent">
-                        <div class="upload-icon">＋</div>
-                        <strong>Pilih video dari perangkat</strong>
-                        <small>Klik untuk memilih video dari galeri atau komputer</small>
-                        <small>Format video yang didukung sesuai kemampuan browser</small>
+                    <div class="video-empty" id="videoEmpty">
+
+                        <div class="icon">＋</div>
+
+                        <h3>Pilih video untuk diunggah</h3>
+
+                        <p>
+                            Pilih video dari perangkat kamu.
+                            Pastikan video dapat diputar sebelum diposting.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="choose-button"
+                            id="chooseVideo"
+                        >
+                            Pilih video
+                        </button>
+
                     </div>
 
-                    <video id="videoPreview" controls playsinline></video>
+                    <video
+                        id="videoPreview"
+                        controls
+                        playsinline
+                    ></video>
 
-                </label>
+                </div>
 
                 <input
                     type="file"
                     id="videoInput"
                     accept="video/*"
-                    required
                 >
 
-                <button
-                    type="button"
-                    id="changeVideo"
-                    class="change-video"
-                >
-                    Ganti Video
-                </button>
+                <div class="video-controls" id="videoControls">
 
-                <div class="field-note">
-                    Pilih satu file video. Pastikan video dapat diputar sebelum diposting.
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="changeVideo"
+                    >
+                        Ganti video
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="removeVideo"
+                    >
+                        Hapus video
+                    </button>
+
+                </div>
+
+                <div class="video-note">
+                    Format video mengikuti dukungan browser.
+                    Ukuran maksimal 100 MB.
                 </div>
 
             </section>
 
-            <!-- FORMULIR POSTING -->
+            <!-- KOLOM DETAIL -->
 
-            <section class="form-panel">
+            <section class="details-column">
 
-                <h3>2. Detail postingan</h3>
+                <h3 class="section-title">Detail postingan</h3>
 
                 <div class="form-group">
 
-                    <label for="videoTitle">
-                        Judul video
-                    </label>
+                    <label for="videoTitle">Judul video</label>
 
                     <input
                         type="text"
@@ -428,14 +621,12 @@ body {
 
                 <div class="form-group">
 
-                    <label for="videoDescription">
-                        Deskripsi video
-                    </label>
+                    <label for="videoDescription">Deskripsi</label>
 
                     <textarea
                         id="videoDescription"
                         maxlength="2200"
-                        placeholder="Ceritakan tentang video yang kamu bagikan..."
+                        placeholder="Ceritakan tentang video kamu..."
                         required
                     ></textarea>
 
@@ -447,9 +638,7 @@ body {
 
                 <div class="form-group">
 
-                    <label for="videoHashtags">
-                        Hashtag
-                    </label>
+                    <label for="videoHashtags">Hashtag</label>
 
                     <input
                         type="text"
@@ -458,30 +647,15 @@ body {
                     >
 
                     <div class="field-note">
-                        Tambahkan hashtag untuk membantu orang menemukan videomu.
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="videoVisibility">
-                        Siapa yang dapat menonton?
-                    </label>
-
-                    <select id="videoVisibility">
-                        <option value="public">Semua orang</option>
-                    </select>
-
-                    <div class="field-note">
-                        Video yang diposting saat ini akan dipublikasikan untuk semua orang.
+                        Tambahkan hashtag agar video lebih mudah ditemukan.
                     </div>
 
                 </div>
 
                 <div class="post-info">
-                    <strong>Informasi posting</strong><br>
-                    Video akan diunggah ke Cloudinary dan detail posting disimpan di Firebase REAKSI.
+                    <strong>Publikasi video</strong><br>
+                    Video akan dipublikasikan agar dapat ditonton oleh semua orang di REAKSI.
+                    Pastikan kamu memiliki hak untuk membagikan video tersebut.
                 </div>
 
                 <div id="progressContainer" class="progress-container">
@@ -510,7 +684,7 @@ body {
                         class="post-button"
                         disabled
                     >
-                        POSTING
+                        Posting
                     </button>
 
                 </div>
@@ -595,10 +769,12 @@ const CLOUDINARY_URL =
 const postForm = document.getElementById("postForm");
 
 const videoInput = document.getElementById("videoInput");
-const videoPicker = document.getElementById("videoPicker");
-const pickerContent = document.getElementById("pickerContent");
 const videoPreview = document.getElementById("videoPreview");
+const videoEmpty = document.getElementById("videoEmpty");
+const chooseVideo = document.getElementById("chooseVideo");
 const changeVideo = document.getElementById("changeVideo");
+const removeVideo = document.getElementById("removeVideo");
+const videoControls = document.getElementById("videoControls");
 
 const videoTitle = document.getElementById("videoTitle");
 const videoDescription = document.getElementById("videoDescription");
@@ -620,7 +796,7 @@ let posting = false;
 
 
 // =====================================
-// STATUS PESAN
+// STATUS
 // =====================================
 
 function showStatus(message, type) {
@@ -633,7 +809,7 @@ function showStatus(message, type) {
 
 
 // =====================================
-// CEK FORM
+// FORM VALIDATION
 // =====================================
 
 function checkForm() {
@@ -649,12 +825,11 @@ function checkForm() {
 
 
 // =====================================
-// FORMAT USERNAME
+// USERNAME
 // =====================================
 
 function getUsername(user) {
 
-    // Username akun yang sudah dipakai untuk unggahan REAKSI.
     return String(
         user.displayName ||
         (user.email ? user.email.split("@")[0] : "pengguna")
@@ -670,6 +845,19 @@ function getUsername(user) {
 // PILIH VIDEO
 // =====================================
 
+function openVideoPicker() {
+
+    if (posting) return;
+
+    videoInput.click();
+
+}
+
+chooseVideo.addEventListener("click", openVideoPicker);
+
+changeVideo.addEventListener("click", openVideoPicker);
+
+
 videoInput.addEventListener("change", function() {
 
     const file = videoInput.files[0];
@@ -681,14 +869,10 @@ videoInput.addEventListener("change", function() {
         showStatus("File yang dipilih bukan video.", "error");
 
         videoInput.value = "";
-        selectedFile = null;
-
-        checkForm();
 
         return;
     }
 
-    // Batas awal 100 MB.
     if (file.size > 100 * 1024 * 1024) {
 
         showStatus(
@@ -697,9 +881,6 @@ videoInput.addEventListener("change", function() {
         );
 
         videoInput.value = "";
-        selectedFile = null;
-
-        checkForm();
 
         return;
     }
@@ -715,13 +896,12 @@ videoInput.addEventListener("change", function() {
     videoPreview.src = previewUrl;
     videoPreview.style.display = "block";
 
-    pickerContent.style.display = "none";
-
-    changeVideo.style.display = "block";
+    videoEmpty.style.display = "none";
+    videoControls.style.display = "flex";
 
     showStatus(
-        "Video siap diposting. Lengkapi judul dan deskripsi.",
-        "info"
+        "Video berhasil dipilih. Lengkapi detail postingan.",
+        "success"
     );
 
     checkForm();
@@ -730,16 +910,39 @@ videoInput.addEventListener("change", function() {
 
 
 // =====================================
-// GANTI VIDEO
+// HAPUS VIDEO
 // =====================================
 
-changeVideo.addEventListener("click", function() {
-    videoInput.click();
+removeVideo.addEventListener("click", function() {
+
+    if (posting) return;
+
+    selectedFile = null;
+
+    videoInput.value = "";
+
+    videoPreview.pause();
+    videoPreview.removeAttribute("src");
+    videoPreview.load();
+
+    videoPreview.style.display = "none";
+    videoEmpty.style.display = "block";
+    videoControls.style.display = "none";
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    checkForm();
+
+    showStatus("Video telah dihapus dari pilihan.", "info");
+
 });
 
 
 // =====================================
-// COUNTER JUDUL
+// COUNTER
 // =====================================
 
 videoTitle.addEventListener("input", function() {
@@ -751,11 +954,6 @@ videoTitle.addEventListener("input", function() {
 
 });
 
-
-// =====================================
-// COUNTER DESKRIPSI
-// =====================================
-
 videoDescription.addEventListener("input", function() {
 
     document.getElementById("descriptionCount").textContent =
@@ -764,11 +962,6 @@ videoDescription.addEventListener("input", function() {
     checkForm();
 
 });
-
-
-// =====================================
-// HASHTAG
-// =====================================
 
 videoHashtags.addEventListener("input", checkForm);
 
@@ -804,7 +997,7 @@ function uploadToCloudinary(file) {
             if (event.lengthComputable) {
 
                 const percent = Math.round(
-                    (event.loaded / event.total) * 100
+                    event.loaded / event.total * 100
                 );
 
                 progressBar.style.width = percent + "%";
@@ -864,7 +1057,7 @@ function uploadToCloudinary(file) {
 
 
 // =====================================
-// PROSES POSTING
+// POSTING VIDEO
 // =====================================
 
 postForm.addEventListener("submit", async function(event) {
@@ -876,7 +1069,7 @@ postForm.addEventListener("submit", async function(event) {
     if (!currentUser) {
 
         showStatus(
-            "Silakan masuk ke akun REAKSI sebelum posting.",
+            "Masuk ke akun REAKSI terlebih dahulu.",
             "error"
         );
 
@@ -885,24 +1078,19 @@ postForm.addEventListener("submit", async function(event) {
 
     if (!selectedFile) {
 
-        showStatus(
-            "Pilih video terlebih dahulu.",
-            "error"
-        );
+        showStatus("Pilih video terlebih dahulu.", "error");
 
         return;
     }
 
     const title = videoTitle.value.trim();
-
     const description = videoDescription.value.trim();
-
     const hashtags = videoHashtags.value.trim();
 
     if (!title || !description) {
 
         showStatus(
-            "Judul dan deskripsi video wajib diisi.",
+            "Judul dan deskripsi wajib diisi.",
             "error"
         );
 
@@ -910,28 +1098,23 @@ postForm.addEventListener("submit", async function(event) {
     }
 
     posting = true;
-
     checkForm();
 
-    postButton.textContent = "SEDANG MEMPOSTING...";
+    postButton.textContent = "Mengunggah...";
 
     progressContainer.style.display = "block";
-
     progressBar.style.width = "0%";
 
     showStatus(
-        "Menghubungkan ke layanan unggah...",
+        "Sedang mengunggah video ke REAKSI...",
         "info"
     );
 
     try {
 
-        // Simpan referensi dokumen agar tidak membuat
-        // dokumen ganda jika penyimpanan perlu dicoba ulang.
-
         const videoRef = db.collection("videos").doc();
 
-        // 1. UPLOAD VIDEO KE CLOUDINARY
+        // 1. CLOUDINARY
 
         const cloudinaryResult =
             await uploadToCloudinary(selectedFile);
@@ -941,9 +1124,9 @@ postForm.addEventListener("submit", async function(event) {
         progressBar.style.width = "100%";
 
         progressText.textContent =
-            "Video berhasil diunggah. Menyimpan posting...";
+            "Video berhasil diunggah. Menyimpan postingan...";
 
-        // 2. SIMPAN DATA KE FIRESTORE
+        // 2. FIRESTORE
 
         const postData = {
 
@@ -965,27 +1148,25 @@ postForm.addEventListener("submit", async function(event) {
 
             status: "published",
 
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            createdAt:
+                firebase.firestore.FieldValue.serverTimestamp()
 
         };
 
         await videoRef.set(postData);
 
-        // 3. BERHASIL
+        // 3. SUKSES
 
         progressText.textContent =
             "Video berhasil dipublikasikan.";
 
         showStatus(
-            "Berhasil! Video sudah diposting di REAKSI.",
+            "Berhasil! Video kamu sudah dipublikasikan di REAKSI.",
             "success"
         );
 
-        postButton.textContent = "BERHASIL DIPOSTING";
-
+        postButton.textContent = "Berhasil diposting";
         postButton.disabled = true;
-
-        videoCountReset();
 
         setTimeout(function() {
 
@@ -998,24 +1179,19 @@ postForm.addEventListener("submit", async function(event) {
         console.error("Kesalahan posting:", error);
 
         showStatus(
-            "Posting gagal: " + error.message +
-            ". Periksa koneksi dan pengaturan Cloudinary atau Firestore.",
+            "Posting gagal: " + error.message,
             "error"
         );
 
         posting = false;
 
-        postButton.textContent = "COBA POSTING LAGI";
+        postButton.textContent = "Posting";
 
         checkForm();
 
     }
 
 });
-
-function videoCountReset() {
-    progressBar.style.width = "100%";
-}
 
 
 // =====================================
@@ -1041,7 +1217,7 @@ auth.onAuthStateChanged(function(user) {
         loginWarning.style.display = "block";
 
         showStatus(
-            "Masuk terlebih dahulu untuk menggunakan fitur Posting.",
+            "Silakan masuk sebelum memublikasikan video.",
             "error"
         );
 
