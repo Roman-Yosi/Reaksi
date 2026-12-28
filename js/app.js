@@ -42,9 +42,60 @@ async function shareVideo() {
     }
 }
 
+// KONEKSI FIREBASE
+function checkFirebase() {
+    if (!window.db || !window.auth) {
+        console.error("Firebase belum terhubung.");
+        return;
+    }
+
+    console.log("Firebase REAKSI berhasil terhubung.");
+
+    window.auth.onAuthStateChanged(user => {
+        if (user) {
+            console.log("Pengguna login:", user.uid);
+        } else {
+            console.log("Pengguna belum login.");
+        }
+    });
+}
+
+// MEMBACA DATA VIDEO FIRESTORE
+async function loadVideos() {
+    if (!window.db) return;
+
+    try {
+        const snapshot = await window.db
+            .collection("videos")
+            .orderBy("createdAt", "desc")
+            .limit(20)
+            .get();
+
+        console.log("Jumlah dokumen video:", snapshot.size);
+
+        const status = document.getElementById("feedStatus");
+
+        if (status) {
+            status.textContent = snapshot.empty
+                ? "Belum ada video dari pengguna."
+                : "Data video berhasil dibaca dari Firebase.";
+        }
+
+    } catch (error) {
+        console.error("Gagal membaca video:", error);
+
+        const status = document.getElementById("feedStatus");
+        if (status) {
+            status.textContent = "Belum dapat memuat data video.";
+        }
+    }
+}
+
 // VIDEO OTOMATIS DIPUTAR
 function setupVideos() {
     const videos = document.querySelectorAll(".video-player");
+
+    if (!("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -73,5 +124,7 @@ if ("serviceWorker" in navigator) {
 
 // JALANKAN
 document.addEventListener("DOMContentLoaded", () => {
+    checkFirebase();
+    loadVideos();
     setupVideos();
 });
