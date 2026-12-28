@@ -3,44 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upload Video - REAKSI</title>
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Unggah video ke REAKSI.">
+<title>Unggah Video - REAKSI</title>
+
 <link rel="stylesheet" href="css/style.css">
+
+<style>
+.upload-container {
+    max-width: 600px;
+    margin: auto;
+    padding: 90px 20px 40px;
+}
+
+.upload-container h2 {
+    margin-bottom: 10px;
+}
+
+.upload-description {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.upload-input {
+    width: 100%;
+    padding: 16px;
+    background: #222;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+#preview {
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    background: #111;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.caption-input {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #222;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+.upload-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    background: #ff3155;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.upload-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.progress-container {
+    display: none;
+    margin-top: 20px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background: #333;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #ff3155;
+}
+
+#status {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #ddd;
+    overflow-wrap: anywhere;
+}
+
+#result {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    background: #17251b;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+#result a {
+    color: #65dc91;
+}
+</style>
 </head>
+
 <body>
+
 <header class="topbar">
-<a href="index.html" class="logo">REAKSI<span>.</span></a>
+    <a href="index.html" class="logo">
+        REAKSI<span>.</span>
+    </a>
 </header>
 
-<main style="padding:90px 20px">
-<h2>Unggah Video</h2>
-<p style="color:#aaa;margin:12px 0 25px">Bagikan momen dan kreativitasmu.</p>
+<main class="upload-container">
 
-<input type="file" accept="video/*" id="videoFile"
-style="width:100%;padding:15px;background:#222;color:white">
+    <h2>Unggah Video</h2>
 
-<video id="preview" controls playsinline
-style="width:100%;margin-top:20px;display:none"></video>
+    <p class="upload-description">
+        Bagikan momen dan kreativitasmu bersama REAKSI.
+    </p>
 
-<input id="caption" placeholder="Tulis deskripsi video..."
-style="width:100%;padding:15px;margin-top:20px;background:#222;color:white;border:0">
+    <label for="videoFile">Pilih Video</label>
 
-<button onclick="previewVideo()"
-style="padding:14px;background:#ff3155;color:white;border:0;margin-top:20px;width:100%">
-Lihat Pratinjau
-</button>
+    <input
+        type="file"
+        accept="video/*"
+        id="videoFile"
+        class="upload-input"
+    >
+
+    <video
+        id="preview"
+        controls
+        playsinline
+        style="display:none">
+    </video>
+
+    <textarea
+        id="caption"
+        class="caption-input"
+        rows="4"
+        maxlength="2200"
+        placeholder="Tulis deskripsi video..."
+    ></textarea>
+
+    <button
+        class="upload-button"
+        id="uploadButton"
+        onclick="uploadVideo()">
+        Unggah Video
+    </button>
+
+    <div class="progress-container" id="progressContainer">
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <p id="progressText">0%</p>
+
+    </div>
+
+    <p id="status" role="status"></p>
+
+    <div id="result">
+
+        <h3>Video berhasil diunggah!</h3>
+
+        <p style="margin-top:10px">
+            Alamat video:
+        </p>
+
+        <a id="videoLink" href="#" target="_blank" rel="noopener">
+            Lihat Video
+        </a>
+
+        <button
+            class="upload-button"
+            onclick="copyVideoLink()">
+            Salin Link Video
+        </button>
+
+    </div>
+
 </main>
 
 <script>
-function previewVideo() {
-    const file = document.getElementById("videoFile").files[0];
-    if (!file) {
-        alert("Pilih video terlebih dahulu.");
+
+// ===================================
+// KONFIGURASI CLOUDINARY REAKSI
+// ===================================
+
+const CLOUD_NAME = "nusulrbr";
+const UPLOAD_PRESET = "reaksi_video";
+
+// Maksimum ukuran video: 100 MB
+const MAX_SIZE = 100 * 1024 * 1024;
+
+let uploadedVideoURL = "";
+let previewURL = "";
+
+// ===================================
+// PILIH DAN PREVIEW VIDEO
+// ===================================
+
+const videoInput = document.getElementById("videoFile");
+const preview = document.getElementById("preview");
+
+videoInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+        previewURL = "";
+    }
+
+    preview.style.display = "none";
+    preview.removeAttribute("src");
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("status").textContent = "";
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+        alert("Pilih file video yang valid.");
+        this.value = "";
         return;
     }
-    const preview = document.getElementById("preview");
-    preview.src = URL.createObjectURL(file);
+
+    if (file.size > MAX_SIZE) {
+        alert("Ukuran video maksimal 100 MB.");
+        this.value = "";
+        return;
+    }
+
+    previewURL = URL.createObjectURL(file);
+
+    preview.src = previewURL;
     preview.style.display = "block";
+
+});
+
+// ===================================
+// UPLOAD VIDEO KE CLOUDINARY
+// ===================================
+
+function uploadVideo() {
+
+    const file = videoInput.files[0];
+
+    const caption = document
+        .getElementById("caption")
+        .value.trim();
+
+    const button = document.getElementById("uploadButton");
+    const status = document.getElementById("status");
+    const progressContainer = document.getElementById("progressContainer");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+
+    if (!file) {
+        alert("Silakan pilih video terlebih dahulu.");
+        return;
+    }
+
+    if (!file.type.startsWith("video/") || file.size > MAX_SIZE) {
+        alert("File video tidak valid atau melebihi 100 MB.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Mengunggah...";
+
+    status.textContent = "Menghubungkan ke Cloudinary...";
+    progressContainer.style.display = "block";
+
+    progressBar.style.width = "0%";
+    progressText.textContent = "0%";
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+    formData.append("folder", "reaksi/videos");
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.open(
+        "POST",
+        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`
+    );
+
+    xhr.upload.addEventListener("progress", function(event) {
+
+        if (event.lengthComputable) {
+
+            const percent = Math.round(
+                (event.loaded / event.total) * 100
+            );
+
+            progressBar.style.width = percent + "%";
+            progressText.textContent = percent + "%";
+
+        }
+
+    });
+
+    xhr.onload = function() {
+
+        button.disabled = false;
+        button.textContent = "Unggah Video";
+
+        let response;
+
+        try {
+            response = JSON.parse(xhr.responseText);
+        } catch (error) {
+            status.textContent = "Respons server tidak valid.";
+            return;
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+
+            uploadedVideoURL = response.secure_url;
+
+            status.textContent = "Upload berhasil.";
+
+            document.getElementById("videoLink").href =
+                uploadedVideoURL;
+
+            document.getElementById("videoLink").textContent =
+                uploadedVideoURL;
+
+            document.getElementById("result").style.display =
+                "block";
+
+        } else {
+
+            status.textContent =
+                "Upload gagal: " +
+                (response.error?.message || "Terjadi kesalahan.");
+
+        }
+
+    };
+
+    xhr.onerror = function() {
+
+        button.disabled = false;
+        button.textContent = "Unggah Video";
+
+        status.textContent =
+            "Koneksi gagal. Periksa internet dan coba lagi.";
+
+    };
+
+    xhr.onabort = function() {
+
+        button.disabled = false;
+        button.textContent = "Unggah Video";
+
+        status.textContent = "Upload dibatalkan.";
+
+    };
+
+    xhr.send(formData);
+
 }
+
+// ===================================
+// SALIN LINK VIDEO
+// ===================================
+
+async function copyVideoLink() {
+
+    if (!uploadedVideoURL) return;
+
+    try {
+
+        await navigator.clipboard.writeText(uploadedVideoURL);
+
+        alert("Link video berhasil disalin!");
+
+    } catch (error) {
+
+        prompt("Salin link video berikut:", uploadedVideoURL);
+
+    }
+
+}
+
 </script>
+
 </body>
 </html>
