@@ -187,6 +187,81 @@ let activeVideo=null;
 let userPausedVideos=new WeakSet();
 let observerSupported=("IntersectionObserver" in window);
 
+// PENYIMPANAN VIEW DALAM SESI BROWSER
+const recordedViews=new Set();
+const pendingViews=new Set();
+
+// SISTEM PENCATATAN VIEW FIRESTORE
+async function recordVideoView(videoId,viewElement){
+
+if(!videoId)return;
+
+const storageKey="reaksi_view_"+videoId;
+
+// Cek apakah video sudah dihitung dalam sesi ini
+try{
+if(sessionStorage.getItem(storageKey)==="1"){
+return;
+}
+}catch(error){
+console.warn("Session storage tidak tersedia:",error);
+}
+
+if(recordedViews.has(videoId)||pendingViews.has(videoId)){
+return;
+}
+
+pendingViews.add(videoId);
+
+try{
+
+const videoRef=db.collection("videos").doc(videoId);
+
+await db.runTransaction(async function(transaction){
+
+const doc=await transaction.get(videoRef);
+
+if(!doc.exists){
+throw new Error("Video tidak ditemukan.");
+}
+
+const currentViews=Number(doc.data().views)||0;
+
+// Penambahan atomik agar angka tidak saling menimpa
+transaction.update(videoRef,{
+views:firebase.firestore.FieldValue.increment(1)
+});
+
+if(viewElement){
+viewElement.textContent=String(currentViews+1);
+}
+
+});
+
+recordedViews.add(videoId);
+
+try{
+sessionStorage.setItem(storageKey,"1");
+}catch(error){
+console.warn("Tidak dapat menyimpan status sesi:",error);
+}
+
+console.log("View berhasil ditambahkan:",videoId);
+
+}catch(error){
+
+console.error("Gagal mencatat view:",error);
+
+}catchIgnoredPlaceholder{
+
+}
+
+finally{
+pendingViews.delete(videoId);
+}
+}
+
+// MEMUTAR VIDEO
 function playVideo(video){
 if(!video)return;
 
@@ -301,8 +376,10 @@ video.pause();
 }
 });
 
+// EVENT PLAY DAN PENCATATAN VIEW
 video.addEventListener("play",function(){
 indicator.classList.remove("show");
+recordVideoView(data.id,viewCount);
 });
 
 video.addEventListener("pause",function(){
@@ -390,6 +467,22 @@ likeCount.textContent=liked
 :Math.max(0,count-1);
 });
 
+// JUMLAH TAYANGAN
+const viewButton=createElement("div","view-count");
+viewButton.style.color="#fff";
+viewButton.style.fontSize="22px";
+viewButton.style.textAlign="center";
+viewButton.style.textShadow="0 1px 5px #000";
+viewButton.textContent="";
+
+const viewCount=createElement(
+"small","",
+String(Number(data.views)||0)
+);
+
+viewButton.appendChild(document.createTextNode("◉"));
+viewButton.appendChild(viewCount);
+
 // KOMENTAR
 const commentButton=createElement("button","","●");
 commentButton.type="button";
@@ -417,6 +510,7 @@ shareVideo(data);
 });
 
 actions.appendChild(likeButton);
+actions.appendChild(viewButton);
 actions.appendChild(commentButton);
 actions.appendChild(shareButton);
 
