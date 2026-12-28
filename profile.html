@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="Profil kreator video di REAKSI.">
+<meta name="description" content="Lihat profil kreator, video, dan aktivitas di REAKSI.">
 <meta name="robots" content="index,follow">
-<title>Profil - REAKSI</title>
+<title>Profil Kreator - REAKSI</title>
 
 <link rel="stylesheet" href="css/style.css">
 
@@ -15,49 +15,98 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <style>
-.profile-container {
-    padding: 90px 20px 100px;
-    text-align: center;
+:root {
+    --gold: #d6ad55;
+    --black: #080808;
+    --panel: #151515;
+    --muted: #999;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--black);
     color: white;
-    min-height: 80vh;
+}
+
+.profile-container {
+    width: 100%;
+    max-width: 850px;
+    min-height: 85vh;
+    margin: auto;
+    padding: 90px 16px 110px;
+}
+
+.profile-header {
+    text-align: center;
+    padding: 20px 10px 25px;
 }
 
 .profile-avatar {
-    margin: auto;
-    width: 85px;
-    height: 85px;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 15px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    background: linear-gradient(145deg, #d6ad55, #73501b);
+    color: #080808;
+    border: 3px solid #d6ad55;
+    font-size: 30px;
+    font-weight: 800;
+    overflow: hidden;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .profile-name {
-    margin-top: 15px;
+    margin: 8px 0;
+    font-size: 22px;
     overflow-wrap: anywhere;
 }
 
+.profile-handle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
 .profile-bio {
-    margin: 12px;
-    color: #aaa;
+    margin: 12px auto;
+    max-width: 450px;
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .profile-stats {
     display: flex;
     justify-content: center;
-    gap: 35px;
+    gap: 38px;
     margin: 25px 0;
 }
 
+.profile-stats div {
+    min-width: 55px;
+    text-align: center;
+}
+
 .profile-stats b {
+    display: block;
     font-size: 20px;
 }
 
 .profile-stats p {
-    margin-top: 5px;
-    color: #aaa;
-    font-size: 13px;
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .profile-buttons {
@@ -70,30 +119,57 @@
 
 .profile-buttons a,
 .profile-buttons button {
-    display: inline-block;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    background: #292929;
+    min-width: 125px;
+    padding: 11px 18px;
+    border: 1px solid #393939;
+    border-radius: 7px;
+    background: #222;
     color: white;
     text-decoration: none;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
+}
+
+.profile-buttons .primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #080808;
 }
 
 .profile-buttons a:hover,
 .profile-buttons button:hover {
-    background: #444;
+    opacity: .85;
+}
+
+.profile-divider {
+    border: 0;
+    border-top: 1px solid #252525;
+    margin: 25px 0;
 }
 
 .profile-section {
-    margin-top: 35px;
-    text-align: left;
+    margin-top: 25px;
 }
 
-.profile-section h3 {
-    margin-bottom: 15px;
+.profile-tabs {
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid #292929;
+    margin-bottom: 12px;
+}
+
+.profile-tab {
+    padding: 13px 28px;
+    color: #aaa;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+}
+
+.profile-tab.active {
     color: white;
+    border-color: var(--gold);
 }
 
 .video-grid {
@@ -107,6 +183,7 @@
     aspect-ratio: 3 / 4;
     background: #181818;
     overflow: hidden;
+    cursor: pointer;
 }
 
 .profile-video video {
@@ -116,48 +193,165 @@
     display: block;
 }
 
-.video-views {
+.video-overlay {
     position: absolute;
-    left: 7px;
-    bottom: 7px;
-    color: white;
-    font-size: 12px;
-    text-shadow: 0 1px 4px black;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8px;
+    background: linear-gradient(
+        transparent 45%,
+        rgba(0,0,0,.8)
+    );
     pointer-events: none;
 }
 
-.video-caption {
-    position: absolute;
-    left: 7px;
-    right: 7px;
-    bottom: 25px;
+.video-title {
     color: white;
-    font-size: 11px;
-    text-shadow: 0 1px 4px black;
+    font-size: 12px;
+    font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    pointer-events: none;
+}
+
+.video-caption {
+    color: #ddd;
+    font-size: 10px;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.video-views {
+    color: white;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.video-hashtags {
+    color: var(--gold);
+    font-size: 10px;
+    margin-top: 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .profile-message {
     color: #aaa;
     text-align: center;
-    padding: 25px 10px;
-    font-size: 14px;
+    padding: 22px 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.profile-loading {
+    color: var(--gold);
 }
 
 .profile-error {
     color: #ff7777;
 }
 
-.profile-loading {
-    color: #d6ad55;
+.video-empty-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
 }
 
-@media (max-width: 380px) {
+.video-empty-action {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: var(--gold);
+    color: #080808;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.video-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.96);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.video-modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 430px;
+    text-align: center;
+}
+
+.modal-video {
+    width: 100%;
+    max-height: 72vh;
+    background: black;
+    border-radius: 8px;
+}
+
+.modal-title {
+    margin: 12px 0 5px;
+    font-size: 15px;
+}
+
+.modal-caption {
+    color: #bbb;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.modal-share {
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--gold);
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media(max-width:480px) {
+    .profile-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
     .profile-stats {
-        gap: 22px;
+        gap: 25px;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    .video-grid {
+        gap: 2px;
     }
 }
 </style>
@@ -171,52 +365,103 @@
 
 <main class="profile-container">
 
-    <div class="profile-avatar avatar" id="profileAvatar">RY</div>
+    <section class="profile-header">
 
-    <h2 class="profile-name" id="profileUsername">@romanyosi</h2>
+        <div class="profile-avatar" id="profileAvatar">RY</div>
 
-    <p class="profile-bio" id="profileBio">
-        Roman Yosi · Kreator video
-    </p>
+        <h2 class="profile-name" id="profileDisplayName">
+            Roman Yosi
+        </h2>
 
-    <div class="profile-stats">
-        <div>
-            <b id="followingCount">0</b>
-            <p>Following</p>
+        <div class="profile-handle" id="profileUsername">
+            @bangxroman
         </div>
 
-        <div>
-            <b id="followersCount">0</b>
-            <p>Followers</p>
+        <p class="profile-bio" id="profileBio">
+            Roman Yosi · Kreator video REAKSI.
+        </p>
+
+        <div class="profile-stats">
+
+            <div>
+                <b id="videoCount">0</b>
+                <p>Video</p>
+            </div>
+
+            <div>
+                <b id="followersCount">0</b>
+                <p>Followers</p>
+            </div>
+
+            <div>
+                <b id="likesCount">0</b>
+                <p>Likes</p>
+            </div>
+
         </div>
 
-        <div>
-            <b id="likesCount">0</b>
-            <p>Likes</p>
+        <div class="profile-buttons" id="profileButtons">
+            <a href="login.html">Masuk</a>
         </div>
-    </div>
 
-    <div class="profile-buttons" id="profileButtons">
-        <a href="upload.html">＋ Upload Video</a>
-    </div>
+    </section>
 
-    <p id="profileStatus" class="profile-message profile-loading">
-        Memeriksa akun...
-    </p>
+    <hr class="profile-divider">
 
     <section class="profile-section">
-        <h3>Video</h3>
+
+        <div class="profile-tabs">
+            <div class="profile-tab active">
+                ▦ VIDEO
+            </div>
+        </div>
+
+        <p id="profileStatus" class="profile-message profile-loading">
+            Memeriksa akun...
+        </p>
 
         <div class="video-grid" id="profileVideos"></div>
 
-        <p id="videoEmpty" class="profile-message" style="display:none">
+        <div id="videoEmpty" class="profile-message" style="display:none">
+            <div class="video-empty-icon">▣</div>
             Belum ada video yang diunggah.
-        </p>
+        </div>
+
     </section>
 
 </main>
 
+<!-- MODAL VIDEO -->
+
+<div class="video-modal" id="videoModal">
+
+    <button class="modal-close" id="modalClose" aria-label="Tutup">
+        ×
+    </button>
+
+    <div class="modal-content">
+
+        <video
+            id="modalVideo"
+            class="modal-video"
+            controls
+            playsinline
+        ></video>
+
+        <h3 class="modal-title" id="modalTitle"></h3>
+
+        <p class="modal-caption" id="modalCaption"></p>
+
+        <button class="modal-share" id="modalShare">
+            Bagikan Video
+        </button>
+
+    </div>
+
+</div>
+
 <nav class="bottom-nav">
+
     <a href="index.html">
         <span>⌂</span>
         <small>Beranda</small>
@@ -240,12 +485,13 @@
         <span>♙</span>
         <small>Profil</small>
     </a>
+
 </nav>
 
 <script>
 
 // =====================================
-// FIREBASE
+// FIREBASE CONFIGURATION
 // =====================================
 
 const firebaseConfig = {
@@ -270,17 +516,40 @@ const auth = firebase.auth();
 // ELEMENT HTML
 // =====================================
 
+const profileAvatar = document.getElementById("profileAvatar");
+const profileDisplayName = document.getElementById("profileDisplayName");
 const profileUsername = document.getElementById("profileUsername");
 const profileBio = document.getElementById("profileBio");
-const profileAvatar = document.getElementById("profileAvatar");
+const profileButtons = document.getElementById("profileButtons");
+
 const profileStatus = document.getElementById("profileStatus");
 const profileVideos = document.getElementById("profileVideos");
 const videoEmpty = document.getElementById("videoEmpty");
+
+const videoCount = document.getElementById("videoCount");
 const likesCount = document.getElementById("likesCount");
-const profileButtons = document.getElementById("profileButtons");
+const followersCount = document.getElementById("followersCount");
+
+const videoModal = document.getElementById("videoModal");
+const modalVideo = document.getElementById("modalVideo");
+const modalTitle = document.getElementById("modalTitle");
+const modalCaption = document.getElementById("modalCaption");
 
 let currentUser = null;
+let currentVideos = [];
+let currentShareUrl = "";
 let loadRequest = 0;
+
+
+// =====================================
+// PROFIL DEFAULT PUBLIK
+// =====================================
+
+// Video unggahan sebelumnya tersimpan dengan username bangxroman.
+// Jangan mengubah username atau UID dokumen Firestore.
+
+const PUBLIC_USERNAME = "bangxroman";
+const PUBLIC_DISPLAY_NAME = "Roman Yosi";
 
 
 // =====================================
@@ -302,13 +571,14 @@ function formatUsername(name) {
 function getInitials(name) {
     const words = String(name || "RY")
         .trim()
-        .split(/\s+/);
+        .split(/\s+/)
+        .filter(Boolean);
 
     if (words.length > 1) {
         return (words[0][0] + words[1][0]).toUpperCase();
     }
 
-    return words[0].substring(0, 2).toUpperCase();
+    return (words[0] || "RY").substring(0, 2).toUpperCase();
 }
 
 
@@ -334,16 +604,31 @@ function getVideoTime(data) {
 
 
 // =====================================
+// FORMAT ANGKA
+// =====================================
+
+function formatNumber(number) {
+    return new Intl.NumberFormat("id-ID").format(
+        Number(number) || 0
+    );
+}
+
+
+// =====================================
 // TOMBOL PROFIL
 // =====================================
 
 function setProfileButtons(user) {
+
     profileButtons.innerHTML = "";
 
     if (user) {
+
         const uploadLink = document.createElement("a");
         uploadLink.href = "upload.html";
-        uploadLink.textContent = "＋ Upload Video";
+        uploadLink.className = "primary";
+        uploadLink.textContent = "＋ Posting Sekarang";
+
         profileButtons.appendChild(uploadLink);
 
         const refreshButton = document.createElement("button");
@@ -357,12 +642,137 @@ function setProfileButtons(user) {
         profileButtons.appendChild(refreshButton);
 
     } else {
+
         const loginLink = document.createElement("a");
         loginLink.href = "login.html";
+        loginLink.className = "primary";
         loginLink.textContent = "Masuk";
+
         profileButtons.appendChild(loginLink);
+
     }
 }
+
+
+// =====================================
+// STATUS LOADING
+// =====================================
+
+function showLoading(message) {
+
+    profileStatus.className =
+        "profile-message profile-loading";
+
+    profileStatus.textContent = message;
+
+    profileVideos.innerHTML = "";
+
+    videoEmpty.style.display = "none";
+
+    videoCount.textContent = "0";
+    likesCount.textContent = "0";
+}
+
+
+// =====================================
+// BUKA VIDEO
+// =====================================
+
+function openVideo(data) {
+
+    modalVideo.pause();
+
+    modalVideo.src = data.videoUrl;
+
+    modalTitle.textContent =
+        data.title || "Video REAKSI";
+
+    modalCaption.textContent =
+        (data.description || data.caption || "") +
+        (data.hashtags ? " " + data.hashtags : "");
+
+    currentShareUrl =
+        window.location.origin +
+        window.location.pathname.replace(/profile\.html$/, "index.html") +
+        "#video-" + encodeURIComponent(data.documentId);
+
+    videoModal.classList.add("show");
+
+    modalVideo.load();
+
+    modalVideo.play().catch(function(error) {
+        console.log("Autoplay memerlukan interaksi:", error);
+    });
+}
+
+
+// =====================================
+// TUTUP VIDEO
+// =====================================
+
+function closeVideo() {
+
+    modalVideo.pause();
+
+    modalVideo.removeAttribute("src");
+
+    modalVideo.load();
+
+    videoModal.classList.remove("show");
+}
+
+document.getElementById("modalClose")
+    .addEventListener("click", closeVideo);
+
+videoModal.addEventListener("click", function(event) {
+
+    if (event.target === videoModal) {
+        closeVideo();
+    }
+
+});
+
+
+// =====================================
+// BAGIKAN VIDEO
+// =====================================
+
+document.getElementById("modalShare")
+    .addEventListener("click", async function() {
+
+        if (!currentShareUrl) return;
+
+        try {
+
+            if (navigator.share) {
+
+                await navigator.share({
+                    title: "Video REAKSI",
+                    text: "Lihat video ini di REAKSI.",
+                    url: currentShareUrl
+                });
+
+            } else if (navigator.clipboard) {
+
+                await navigator.clipboard.writeText(currentShareUrl);
+
+                alert("Link video berhasil disalin.");
+
+            } else {
+
+                prompt("Salin link video ini:", currentShareUrl);
+
+            }
+
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+                console.error("Gagal membagikan video:", error);
+            }
+
+        }
+
+    });
 
 
 // =====================================
@@ -370,79 +780,169 @@ function setProfileButtons(user) {
 // =====================================
 
 function displayVideos(videos) {
+
     profileVideos.innerHTML = "";
+
     videoEmpty.style.display = "none";
+
+    currentVideos = videos;
 
     let totalLikes = 0;
 
-    if (videos.length === 0) {
-        likesCount.textContent = "0";
-
-        videoEmpty.textContent =
-            "Belum ada video yang dipublikasikan.";
-
-        videoEmpty.style.display = "block";
-        return;
-    }
-
     videos.forEach(function(data) {
+
         totalLikes += Number(data.likes) || 0;
 
         const card = document.createElement("div");
+
         card.className = "profile-video";
 
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Buka video");
+
         const video = document.createElement("video");
+
         video.src = data.videoUrl;
         video.preload = "metadata";
         video.muted = true;
         video.playsInline = true;
-        video.controls = true;
 
-        video.onerror = function() {
-            console.error("Video gagal diputar:", data.videoUrl);
-        };
+        // Tidak memakai controls di grid.
+        video.controls = false;
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "video-overlay";
+
+        const title = document.createElement("div");
+
+        title.className = "video-title";
+
+        title.textContent =
+            data.title || "Video REAKSI";
+
+        const caption = document.createElement("div");
+
+        caption.className = "video-caption";
+
+        caption.textContent =
+            data.description || data.caption || "";
+
+        const hashtags = document.createElement("div");
+
+        hashtags.className = "video-hashtags";
+
+        hashtags.textContent =
+            data.hashtags || "";
 
         const views = document.createElement("div");
+
         views.className = "video-views";
-        views.textContent = "▶ Video";
+
+        views.textContent =
+            "▶ " + formatNumber(data.views || 0);
+
+        overlay.appendChild(title);
+        overlay.appendChild(caption);
+        overlay.appendChild(hashtags);
+        overlay.appendChild(views);
 
         card.appendChild(video);
-        card.appendChild(views);
+        card.appendChild(overlay);
 
-        if (data.caption) {
-            const caption = document.createElement("div");
-            caption.className = "video-caption";
-            caption.textContent = data.caption;
-            card.appendChild(caption);
-        }
+        card.addEventListener("click", function() {
+            openVideo(data);
+        });
+
+        card.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openVideo(data);
+            }
+
+        });
+
+        video.onerror = function() {
+            console.error(
+                "Video gagal diputar:",
+                data.videoUrl
+            );
+        };
 
         profileVideos.appendChild(card);
+
     });
 
-    likesCount.textContent = totalLikes;
+    videoCount.textContent = formatNumber(videos.length);
+
+    likesCount.textContent = formatNumber(totalLikes);
+
+    if (videos.length === 0) {
+
+        videoEmpty.innerHTML = `
+            <div class="video-empty-icon">▣</div>
+            Belum ada video yang dipublikasikan.
+            <br>
+            <a href="upload.html" class="video-empty-action">
+                ＋ Posting Video
+            </a>
+        `;
+
+        videoEmpty.style.display = "block";
+
+    }
+
 }
 
 
 // =====================================
-// STATUS TAMPILAN
+// FILTER VIDEO VALID
 // =====================================
 
-function showLoading(message) {
-    profileStatus.className = "profile-message profile-loading";
-    profileStatus.textContent = message;
-    profileVideos.innerHTML = "";
-    videoEmpty.style.display = "none";
+function getPublishedVideos(snapshot) {
+
+    const videos = [];
+
+    snapshot.forEach(function(doc) {
+
+        const data = doc.data();
+
+        if (
+            data.status === "published" &&
+            typeof data.videoUrl === "string" &&
+            data.videoUrl.startsWith("https://")
+        ) {
+
+            videos.push({
+                ...data,
+                documentId: doc.id
+            });
+
+        }
+
+    });
+
+    videos.sort(function(a, b) {
+        return getVideoTime(b) - getVideoTime(a);
+    });
+
+    return videos;
+
 }
 
 
 // =====================================
-// MEMUAT VIDEO MILIK AKUN LOGIN
+// VIDEO AKUN LOGIN
 // =====================================
 
 async function loadUserVideos(user, requestId) {
+
     console.log("UID akun login:", user.uid);
 
-    // Gunakan UID saja untuk menghindari indeks gabungan.
+    // Hanya menggunakan UID agar tidak perlu indeks gabungan.
+
     const snapshot = await db
         .collection("videos")
         .where("uid", "==", user.uid)
@@ -452,141 +952,129 @@ async function loadUserVideos(user, requestId) {
 
     console.log("Jumlah dokumen ditemukan:", snapshot.size);
 
-    const videos = [];
-
-    snapshot.forEach(function(doc) {
-        const data = doc.data();
-
-        console.log("Dokumen video:", doc.id, data);
-
-        if (
-            data.status === "published" &&
-            typeof data.videoUrl === "string" &&
-            data.videoUrl.startsWith("https://")
-        ) {
-            videos.push({
-                ...data,
-                documentId: doc.id
-            });
-        }
-    });
-
-    videos.sort(function(a, b) {
-        return getVideoTime(b) - getVideoTime(a);
-    });
+    const videos = getPublishedVideos(snapshot);
 
     displayVideos(videos);
 
     profileStatus.className = "profile-message";
+
     profileStatus.textContent =
         videos.length + " video dipublikasikan";
 
     if (videos.length === 0) {
-        videoEmpty.textContent =
-            "Dokumen akun ditemukan: " + snapshot.size +
-            ". Namun belum ada video berstatus published dengan alamat video yang valid.";
+
+        videoEmpty.innerHTML =
+            "Dokumen akun ditemukan: " +
+            snapshot.size +
+            ". Belum ada video berstatus published.";
 
         videoEmpty.style.display = "block";
+
     }
+
 }
 
 
 // =====================================
-// MEMUAT VIDEO PUBLIK ROMAN YOSI
+// VIDEO PUBLIK
 // =====================================
 
 async function loadPublicVideos(requestId) {
-    // Pengunjung yang belum login melihat video publik Roman Yosi.
+
+    // Cari berdasarkan username yang benar-benar tersimpan.
+    // Filter status dilakukan di JavaScript.
+
     const snapshot = await db
         .collection("videos")
-        .where("username", "==", "romanyosi")
-        .where("status", "==", "published")
+        .where("username", "==", PUBLIC_USERNAME)
         .get();
 
     if (requestId !== loadRequest) return;
 
-    const videos = [];
+    console.log(
+        "Jumlah video publik ditemukan:",
+        snapshot.size
+    );
 
-    snapshot.forEach(function(doc) {
-        const data = doc.data();
-
-        if (
-            data.status === "published" &&
-            typeof data.videoUrl === "string" &&
-            data.videoUrl.startsWith("https://")
-        ) {
-            videos.push({
-                ...data,
-                documentId: doc.id
-            });
-        }
-    });
-
-    videos.sort(function(a, b) {
-        return getVideoTime(b) - getVideoTime(a);
-    });
+    const videos = getPublishedVideos(snapshot);
 
     displayVideos(videos);
 
     profileStatus.className = "profile-message";
+
     profileStatus.textContent =
-        videos.length + " video publik Roman Yosi";
+        videos.length + " video publik";
 
     if (videos.length === 0) {
-        videoEmpty.textContent =
-            "Belum ada video publik Roman Yosi.";
+
+        videoEmpty.innerHTML =
+            "Belum ada video publik untuk akun ini.";
 
         videoEmpty.style.display = "block";
+
     }
+
 }
 
 
 // =====================================
-// PEMUATAN PROFIL
+// MEMUAT PROFIL
 // =====================================
 
 async function loadProfileVideos(user) {
+
     const requestId = ++loadRequest;
 
     showLoading("Memuat video...");
 
-    likesCount.textContent = "0";
-
     try {
+
         if (user) {
+
             await loadUserVideos(user, requestId);
+
         } else {
+
             await loadPublicVideos(requestId);
+
         }
 
     } catch (error) {
+
         if (requestId !== loadRequest) return;
 
         console.error("Kesalahan Firestore:", error);
+
         console.error("Kode kesalahan:", error.code);
 
         profileStatus.className =
             "profile-message profile-error";
 
         if (error.code === "permission-denied") {
+
             profileStatus.textContent =
                 "Akses Firestore ditolak. Periksa Firestore Rules.";
 
         } else if (error.code === "failed-precondition") {
+
             profileStatus.textContent =
-                "Firestore membutuhkan indeks. Periksa pesan Console.";
+                "Firestore meminta indeks tambahan. Periksa Console.";
 
         } else {
+
             profileStatus.textContent =
                 "Gagal memuat video: " +
                 (error.code || error.message);
+
         }
 
         videoEmpty.textContent =
-            "Video belum dapat ditampilkan. Coba muat ulang.";
+            "Video belum dapat ditampilkan. Silakan coba muat ulang.";
 
         videoEmpty.style.display = "block";
+
     }
+
 }
 
 
@@ -595,31 +1083,48 @@ async function loadProfileVideos(user) {
 // =====================================
 
 auth.onAuthStateChanged(function(user) {
+
     currentUser = user;
 
     if (user) {
-        const name = user.displayName ||
+
+        const name =
+            user.displayName ||
             (user.email ? user.email.split("@")[0] : "pengguna");
 
         const username = formatUsername(name);
 
+        profileDisplayName.textContent = name;
+
         profileUsername.textContent = "@" + username;
+
         profileAvatar.textContent = getInitials(name);
-        profileBio.textContent = name + " · Kreator video";
+
+        profileBio.textContent =
+            name + " · Kreator video REAKSI.";
 
         setProfileButtons(user);
 
         console.log("Akun berhasil login:", user.uid);
 
     } else {
-        profileUsername.textContent = "@romanyosi";
+
+        profileDisplayName.textContent = PUBLIC_DISPLAY_NAME;
+
+        profileUsername.textContent =
+            "@" + PUBLIC_USERNAME;
+
         profileAvatar.textContent = "RY";
-        profileBio.textContent = "Roman Yosi · Kreator video";
+
+        profileBio.textContent =
+            "Roman Yosi · Kreator video REAKSI.";
 
         setProfileButtons(null);
+
     }
 
     loadProfileVideos(user);
+
 });
 
 </script>
