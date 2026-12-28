@@ -112,6 +112,11 @@ align-items:center;justify-content:center;
 text-align:center;padding:25px;color:#ddd;
 background:#111;z-index:3
 }
+.video-error button{
+display:block;margin:15px auto 0;padding:10px 18px;
+border:0;border-radius:7px;background:#d6ad55;
+color:#080808;font-weight:bold;cursor:pointer
+}
 .bottom-nav{z-index:100}
 .bottom-nav .upload-button{
 background:#d6ad55!important;color:#080808!important;
@@ -172,6 +177,7 @@ measurementId:"G-MC8FJDJ7V6"
 };
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+
 const db=firebase.firestore();
 const auth=firebase.auth();
 </script>
@@ -217,28 +223,17 @@ try{
 
 const videoRef=db.collection("videos").doc(videoId);
 
-await db.runTransaction(async function(transaction){
-
-const doc=await transaction.get(videoRef);
-
-if(!doc.exists){
-throw new Error("Video tidak ditemukan.");
-}
-
-const currentViews=Number(doc.data().views)||0;
-
-// Penambahan atomik agar angka tidak saling menimpa
-transaction.update(videoRef,{
+// Tambahkan satu view secara atomik
+await videoRef.update({
 views:firebase.firestore.FieldValue.increment(1)
 });
 
-if(viewElement){
-viewElement.textContent=String(currentViews+1);
-}
-
-});
-
 recordedViews.add(videoId);
+
+if(viewElement){
+const current=Number(viewElement.textContent)||0;
+viewElement.textContent=String(current+1);
+}
 
 try{
 sessionStorage.setItem(storageKey,"1");
@@ -252,17 +247,16 @@ console.log("View berhasil ditambahkan:",videoId);
 
 console.error("Gagal mencatat view:",error);
 
-}catchIgnoredPlaceholder{
+}finally{
 
-}
-
-finally{
 pendingViews.delete(videoId);
+
 }
 }
 
 // MEMUTAR VIDEO
 function playVideo(video){
+
 if(!video)return;
 
 video.muted=false;
@@ -272,20 +266,35 @@ video.removeAttribute("muted");
 const result=video.play();
 
 if(result&&typeof result.catch==="function"){
+
 result.catch(function(error){
-console.warn("Browser menolak autoplay bersuara:",error.name,error.message);
+
+console.warn(
+"Browser menolak autoplay bersuara:",
+error.name,
+error.message
+);
+
 video.dataset.audioBlocked="true";
+
 });
+
 }
+
 }
 
 function pauseOtherVideos(current){
+
 document.querySelectorAll(".video-player").forEach(function(video){
+
 if(video!==current)video.pause();
+
 });
+
 }
 
 function activateVideo(video){
+
 if(!video)return;
 
 pauseOtherVideos(video);
@@ -294,33 +303,50 @@ activeVideo=video;
 if(!userPausedVideos.has(video)){
 playVideo(video);
 }
+
 }
 
 function createElement(tag,className,text){
+
 const el=document.createElement(tag);
+
 if(className)el.className=className;
 if(text!==undefined)el.textContent=text;
+
 return el;
+
 }
 
 // DETEKSI VIDEO YANG SEDANG TERLIHAT
 if(observerSupported){
+
 videoObserver=new IntersectionObserver(function(entries){
+
 entries.forEach(function(entry){
+
 const video=entry.target;
 
 if(entry.isIntersecting&&entry.intersectionRatio>=0.7){
+
 activateVideo(video);
+
 }else{
+
 video.pause();
+
 if(activeVideo===video)activeVideo=null;
+
 }
+
 });
+
 },{threshold:[0,0.3,0.7,1]});
+
 }
 
 // BAGIKAN VIDEO
 async function shareVideo(data){
+
 const url=new URL(window.location.href);
 url.hash="video-"+data.id;
 
@@ -331,17 +357,28 @@ url:url.href
 };
 
 try{
+
 if(navigator.share){
+
 await navigator.share(shareData);
+
 }else if(navigator.clipboard){
+
 await navigator.clipboard.writeText(url.href);
 alert("Link video berhasil disalin!");
+
 }else{
+
 window.prompt("Salin link video:",url.href);
+
 }
+
 }catch(error){
+
 if(error.name!=="AbortError")console.error(error);
+
 }
+
 }
 
 // MEMBUAT KARTU VIDEO
@@ -351,6 +388,7 @@ const card=createElement("section","video-card");
 card.id="video-"+data.id;
 
 const video=createElement("video","video-player");
+
 video.src=data.videoUrl;
 video.loop=true;
 video.autoplay=true;
@@ -366,40 +404,93 @@ video.setAttribute("webkit-playsinline","");
 
 const indicator=createElement("div","video-play-indicator","▶");
 
+// SIAPKAN JUMLAH VIEW SEBELUM EVENT PLAY
+const viewCount=createElement(
+"small",
+"",
+String(Number(data.views)||0)
+);
+
+// KLIK VIDEO UNTUK PUTAR / JEDA
 video.addEventListener("click",function(){
+
 if(video.paused){
+
 userPausedVideos.delete(video);
 playVideo(video);
+
 }else{
+
 userPausedVideos.add(video);
 video.pause();
+
 }
+
 });
 
 // EVENT PLAY DAN PENCATATAN VIEW
 video.addEventListener("play",function(){
+
 indicator.classList.remove("show");
 recordVideoView(data.id,viewCount);
+
 });
 
 video.addEventListener("pause",function(){
+
 indicator.classList.add("show");
+
 });
 
+// JIKA VIDEO GAGAL DIMUAT
 video.addEventListener("error",function(){
-if(!card.querySelector(".video-error")){
-card.appendChild(createElement(
-"div","video-error",
-"Video tidak dapat diputar. Periksa alamat video Cloudinary."
-));
-}
-},{once:true});
 
+if(!card.querySelector(".video-error")){
+
+const errorBox=createElement("div","video-error");
+
+const message=createElement(
+"div",
+"",
+"Video tidak dapat dimuat. Periksa alamat video atau file Cloudinary."
+);
+
+const retryButton=createElement(
+"button",
+"",
+"Coba Muat Ulang"
+);
+
+retryButton.type="button";
+
+retryButton.addEventListener("click",function(){
+
+errorBox.remove();
+
+video.load();
+
+playVideo(video);
+
+});
+
+message.appendChild(retryButton);
+errorBox.appendChild(message);
+card.appendChild(errorBox);
+
+}
+
+});
+
+// JIKA VIDEO SELESAI
 video.addEventListener("ended",function(){
+
 if(!video.loop&&activeVideo===video){
+
 video.currentTime=0;
 playVideo(video);
+
 }
+
 });
 
 // INFORMASI KREATOR
@@ -409,7 +500,8 @@ const info=createElement("div","video-info");
 const username=String(data.username||"pengguna").replace(/^@+/,"");
 
 const avatar=createElement(
-"a","avatar",
+"a",
+"avatar",
 username.substring(0,2).toUpperCase()
 );
 
@@ -419,44 +511,54 @@ avatar.setAttribute("aria-label","Lihat profil");
 info.appendChild(createElement("h3","","@"+username));
 
 info.appendChild(createElement(
-"p","video-title",
+"p",
+"video-title",
 data.title||"Video REAKSI"
 ));
 
 info.appendChild(createElement(
-"p","",
+"p",
+"",
 data.description||data.caption||""
 ));
 
 if(data.hashtags){
+
 info.appendChild(createElement(
-"p","video-hashtags",
+"p",
+"video-hashtags",
 String(data.hashtags)
 ));
+
 }
 
 info.appendChild(createElement(
-"p","video-music",
+"p",
+"video-music",
 "♫ Suara asli - "+username
 ));
 
 // TOMBOL AKSI
 const actions=createElement("div","video-actions");
+
 actions.appendChild(avatar);
 
 // LIKE
 const likeButton=createElement("button","like-btn");
+
 likeButton.type="button";
 likeButton.appendChild(document.createTextNode("♥"));
 
 const likeCount=createElement(
-"small","",
+"small",
+"",
 String(Number(data.likes)||0)
 );
 
 likeButton.appendChild(likeCount);
 
 likeButton.addEventListener("click",function(event){
+
 event.stopPropagation();
 
 const liked=likeButton.classList.toggle("liked");
@@ -465,48 +567,56 @@ let count=Number(likeCount.textContent)||0;
 likeCount.textContent=liked
 ?count+1
 :Math.max(0,count-1);
+
 });
 
 // JUMLAH TAYANGAN
 const viewButton=createElement("div","view-count");
+
 viewButton.style.color="#fff";
 viewButton.style.fontSize="22px";
 viewButton.style.textAlign="center";
 viewButton.style.textShadow="0 1px 5px #000";
 viewButton.textContent="";
 
-const viewCount=createElement(
-"small","",
-String(Number(data.views)||0)
-);
-
 viewButton.appendChild(document.createTextNode("◉"));
 viewButton.appendChild(viewCount);
 
 // KOMENTAR
 const commentButton=createElement("button","","●");
+
 commentButton.type="button";
 
 commentButton.appendChild(createElement(
-"small","","Komentar"
+"small",
+"",
+"Komentar"
 ));
 
 commentButton.addEventListener("click",function(event){
+
 event.stopPropagation();
+
 alert("Fitur komentar REAKSI akan segera hadir.");
+
 });
 
 // BAGIKAN
 const shareButton=createElement("button","","↗");
+
 shareButton.type="button";
 
 shareButton.appendChild(createElement(
-"small","","Bagikan"
+"small",
+"",
+"Bagikan"
 ));
 
 shareButton.addEventListener("click",function(event){
+
 event.stopPropagation();
 shareVideo(data);
+
 });
 
 actions.appendChild(likeButton);
@@ -525,33 +635,43 @@ videoObserver.observe(video);
 }
 
 return card;
+
 }
 
 // FEED KOSONG
 function showEmptyFeed(){
+
 const empty=createElement("div","feed-message feed-empty");
 const content=createElement("div");
 
 content.appendChild(createElement(
-"h3","","Belum ada video"
+"h3",
+"",
+"Belum ada video"
 ));
 
 content.appendChild(createElement(
-"p","","Jadilah kreator pertama yang membagikan video di REAKSI."
+"p",
+"",
+"Jadilah kreator pertama yang membagikan video di REAKSI."
 ));
 
 const link=createElement("a","","＋ Posting Sekarang");
+
 link.href="./upload.html?v=3";
 
 content.appendChild(link);
 empty.appendChild(content);
 feed.appendChild(empty);
+
 }
 
 // MUAT VIDEO FIRESTORE
 async function loadVideos(){
 
 try{
+
+console.log("Mulai mengambil video REAKSI...");
 
 const snapshot=await db
 .collection("videos")
@@ -567,16 +687,19 @@ const data=doc.data();
 if(
 data&&
 typeof data.videoUrl==="string"&&
-data.videoUrl.startsWith("https://")
+data.videoUrl.trim().startsWith("https://")
 ){
+
 videos.push({
 id:doc.id,
 ...data
 });
+
 }
 
 });
 
+// URUTKAN VIDEO TERBARU
 videos.sort(function(a,b){
 
 const timeA=a.createdAt&&a.createdAt.toMillis
@@ -589,16 +712,27 @@ return timeB-timeA;
 
 });
 
+// HAPUS PESAN LOADING
+if(feedStatus){
 feedStatus.remove();
-
-if(videos.length===0){
-showEmptyFeed();
-return;
 }
 
+// JIKA BELUM ADA VIDEO
+if(videos.length===0){
+
+showEmptyFeed();
+return;
+
+}
+
+// TAMPILKAN SEMUA VIDEO
 videos.forEach(function(data){
+
 feed.appendChild(createVideoCard(data));
+
 });
+
+console.log("Jumlah video berhasil dimuat:",videos.length);
 
 // BUKA VIDEO DARI LINK
 function openHashVideo(){
@@ -612,30 +746,54 @@ window.location.hash.substring(1)
 const target=document.getElementById(id);
 
 if(target){
+
 target.scrollIntoView({behavior:"instant"});
+
 }
+
 }
 
 setTimeout(openHashVideo,300);
 
-// Jika browser tidak mendukung IntersectionObserver
+// JIKA BROWSER TIDAK MENDUKUNG INTERSECTIONOBSERVER
 if(!observerSupported){
+
 const first=feed.querySelector(".video-player");
+
 if(first)activateVideo(first);
+
 }
 
 }catch(error){
 
 console.error("Gagal memuat video:",error);
 
+if(feedStatus){
+
+if(error.code==="permission-denied"){
+
 feedStatus.textContent=
-error.code==="permission-denied"
-?"Akses video ditolak oleh Firestore. Periksa aturan keamanan."
-:"Video belum dapat dimuat. Periksa koneksi internet dan aturan Firestore.";
+"Akses video ditolak Firestore. Periksa aturan keamanan.";
+
+}else if(error.code==="unavailable"){
+
+feedStatus.textContent=
+"Firebase tidak tersedia. Periksa koneksi internet Anda.";
+
+}else{
+
+feedStatus.textContent=
+"Video belum dapat dimuat. Silakan muat ulang halaman.";
 
 }
+
 }
 
+}
+
+}
+
+// JALANKAN PEMUATAN VIDEO
 loadVideos();
 
 });
