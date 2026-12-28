@@ -17,7 +17,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <style>
-/* VIDEO */
 .video-card {
     position: relative;
     overflow: hidden;
@@ -30,7 +29,6 @@
     cursor: pointer;
 }
 
-/* TOMBOL JEDA */
 .video-play-indicator {
     position: absolute;
     top: 50%;
@@ -53,12 +51,12 @@
     display: flex;
 }
 
-/* STATUS VIDEO */
 #feedStatus {
     color: white;
+    text-align: center;
+    padding: 25px 20px;
 }
 
-/* TOMBOL */
 .video-actions button {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -66,6 +64,22 @@
 
 .video-actions button:active {
     transform: scale(.9);
+}
+
+.feed-empty {
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.feed-empty a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.video-info h3,
+.video-info p {
+    overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -77,8 +91,8 @@
     <a href="index.html" class="logo">REAKSI<span>.</span></a>
 
     <nav class="top-nav">
-        <a href="#" class="active">Untuk Anda</a>
-        <a href="#">Mengikuti</a>
+        <a href="index.html" class="active">Untuk Anda</a>
+        <a href="#" onclick="return false;">Mengikuti</a>
     </nav>
 
     <a href="search.html" class="search-icon" aria-label="Cari">⌕</a>
@@ -87,70 +101,9 @@
 <!-- VIDEO FEED -->
 <main class="video-feed" id="videoFeed">
 
-    <p id="feedStatus" style="text-align:center;padding:20px">
+    <p id="feedStatus">
         Memuat video REAKSI...
     </p>
-
-    <!-- VIDEO CONTOH -->
-    <section class="video-card">
-
-        <video
-            class="video-player"
-            loop
-            muted
-            playsinline
-            controls
-            preload="metadata"
-            poster="">
-
-            <source
-                src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-                type="video/mp4">
-
-            Browser kamu tidak mendukung video.
-        </video>
-
-        <div class="video-play-indicator">▶</div>
-
-        <!-- INFORMASI VIDEO -->
-        <div class="video-info">
-            <h3>@romanyosi</h3>
-
-            <p>
-                Selamat datang di REAKSI!
-                Platform berbagi video pendek.
-            </p>
-
-            <p class="music">
-                ♫ Suara asli - Roman Yosi
-            </p>
-        </div>
-
-        <!-- AKSI VIDEO -->
-        <div class="video-actions">
-
-            <a href="profile.html" class="avatar">
-                RY
-            </a>
-
-            <button class="like-btn" onclick="likeVideo(this)">
-                ♥
-                <small>0</small>
-            </button>
-
-            <button onclick="showComment()">
-                ●
-                <small>Komentar</small>
-            </button>
-
-            <button onclick="shareVideo()">
-                ↗
-                <small>Bagikan</small>
-            </button>
-
-        </div>
-
-    </section>
 
 </main>
 
@@ -203,31 +156,53 @@ window.db = firebase.firestore();
 window.auth = firebase.auth();
 </script>
 
-<!-- VIDEO INTERACTION -->
+<!-- SISTEM VIDEO REAKSI -->
 <script>
 document.addEventListener("DOMContentLoaded", function() {
 
-    const videos = document.querySelectorAll(".video-player");
+    const feed = document.getElementById("videoFeed");
+    const feedStatus = document.getElementById("feedStatus");
 
-    videos.forEach(video => {
+    // Observer untuk autoplay video yang terlihat
+    let videoObserver = null;
 
-        const card = video.closest(".video-card");
+    if ("IntersectionObserver" in window) {
+
+        videoObserver = new IntersectionObserver(function(entries) {
+
+            entries.forEach(function(entry) {
+
+                const video = entry.target;
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
+                    video.play().catch(function() {});
+                } else {
+                    video.pause();
+                }
+
+            });
+
+        }, {
+            threshold: [0, 0.7, 1]
+        });
+
+    }
+
+    // Mengaktifkan interaksi setiap video
+    function setupVideo(video, card) {
+
         const indicator = card.querySelector(".video-play-indicator");
 
-        // Ketuk video untuk jeda atau putar
-        video.addEventListener("click", function(event) {
-
-            if (event.target.closest("button")) return;
+        video.addEventListener("click", function() {
 
             if (video.paused) {
-                video.play().catch(() => {});
+                video.play().catch(function() {});
             } else {
                 video.pause();
             }
 
         });
 
-        // Tampilkan indikator
         video.addEventListener("pause", function() {
             indicator.classList.add("show");
             indicator.textContent = "▶";
@@ -237,31 +212,254 @@ document.addEventListener("DOMContentLoaded", function() {
             indicator.classList.remove("show");
         });
 
-    });
+        if (videoObserver) {
+            videoObserver.observe(video);
+        }
+    }
 
-    // Putar video yang terlihat
-    if ("IntersectionObserver" in window) {
+    // Membuat elemen tanpa memasukkan teks pengguna sebagai HTML
+    function createElement(tag, className, text) {
 
-        const observer = new IntersectionObserver(entries => {
+        const element = document.createElement(tag);
 
-            entries.forEach(entry => {
+        if (className) {
+            element.className = className;
+        }
 
-                const video = entry.target;
+        if (text !== undefined) {
+            element.textContent = text;
+        }
 
-                if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
-                    video.play().catch(() => {});
-                } else {
-                    video.pause();
+        return element;
+    }
+
+    // Membuat kartu video
+    function createVideoCard(data) {
+
+        const card = createElement("section", "video-card");
+
+        const video = createElement("video", "video-player");
+
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.controls = true;
+        video.preload = "metadata";
+
+        video.src = data.videoUrl;
+
+        const indicator = createElement(
+            "div",
+            "video-play-indicator",
+            "▶"
+        );
+
+        // Informasi video
+        const info = createElement("div", "video-info");
+
+        const username = String(data.username || "pengguna");
+        const caption = String(data.caption || "");
+
+        const usernameHeading = createElement(
+            "h3",
+            "",
+            "@" + username
+        );
+
+        const captionText = createElement(
+            "p",
+            "",
+            caption
+        );
+
+        const music = createElement(
+            "p",
+            "music",
+            "♫ Suara asli - " + username
+        );
+
+        info.appendChild(usernameHeading);
+        info.appendChild(captionText);
+        info.appendChild(music);
+
+        // Tombol aksi
+        const actions = createElement("div", "video-actions");
+
+        const avatar = createElement(
+            "a",
+            "avatar",
+            username.substring(0, 2).toUpperCase()
+        );
+
+        avatar.href = "profile.html";
+        avatar.setAttribute("aria-label", "Lihat profil " + username);
+
+        const likeButton = createElement("button", "like-btn");
+
+        likeButton.type = "button";
+        likeButton.appendChild(document.createTextNode("♥"));
+
+        const likeCount = createElement(
+            "small",
+            "",
+            String(Number(data.likes) || 0)
+        );
+
+        likeButton.appendChild(likeCount);
+
+        likeButton.addEventListener("click", function() {
+            if (typeof window.likeVideo === "function") {
+                window.likeVideo(likeButton);
+            }
+        });
+
+        const commentButton = createElement("button", "", "●");
+
+        commentButton.type = "button";
+
+        const commentLabel = createElement(
+            "small",
+            "",
+            "Komentar"
+        );
+
+        commentButton.appendChild(commentLabel);
+
+        commentButton.addEventListener("click", function() {
+            if (typeof window.showComment === "function") {
+                window.showComment();
+            }
+        });
+
+        const shareButton = createElement("button", "", "↗");
+
+        shareButton.type = "button";
+
+        const shareLabel = createElement(
+            "small",
+            "",
+            "Bagikan"
+        );
+
+        shareButton.appendChild(shareLabel);
+
+        shareButton.addEventListener("click", function() {
+
+            if (typeof window.shareVideo === "function") {
+                window.shareVideo();
+            }
+
+        });
+
+        actions.appendChild(avatar);
+        actions.appendChild(likeButton);
+        actions.appendChild(commentButton);
+        actions.appendChild(shareButton);
+
+        card.appendChild(video);
+        card.appendChild(indicator);
+        card.appendChild(info);
+        card.appendChild(actions);
+
+        setupVideo(video, card);
+
+        return card;
+    }
+
+    // Mengambil video dari Firestore
+    async function loadVideos() {
+
+        try {
+
+            const snapshot = await window.db
+                .collection("videos")
+                .where("status", "==", "published")
+                .get();
+
+            // Urutkan video terbaru di bagian atas
+            const videos = [];
+
+            snapshot.forEach(function(doc) {
+
+                const data = doc.data();
+
+                if (
+                    data &&
+                    typeof data.videoUrl === "string" &&
+                    data.videoUrl.startsWith("https://")
+                ) {
+
+                    videos.push({
+                        id: doc.id,
+                        ...data
+                    });
+
                 }
 
             });
 
-        }, {
-            threshold: [0.7]
-        });
+            videos.sort(function(a, b) {
 
-        videos.forEach(video => observer.observe(video));
+                const timeA = a.createdAt && a.createdAt.toMillis
+                    ? a.createdAt.toMillis()
+                    : 0;
+
+                const timeB = b.createdAt && b.createdAt.toMillis
+                    ? b.createdAt.toMillis()
+                    : 0;
+
+                return timeB - timeA;
+
+            });
+
+            feedStatus.remove();
+
+            if (videos.length === 0) {
+
+                const empty = createElement("div", "feed-empty");
+
+                const message = createElement(
+                    "p",
+                    "",
+                    "Belum ada video yang dipublikasikan."
+                );
+
+                const uploadLink = createElement(
+                    "a",
+                    "",
+                    "Jadilah yang pertama mengunggah video!"
+                );
+
+                uploadLink.href = "upload.html";
+
+                empty.appendChild(message);
+                empty.appendChild(uploadLink);
+
+                feed.appendChild(empty);
+
+                return;
+            }
+
+            videos.forEach(function(data) {
+
+                const card = createVideoCard(data);
+
+                feed.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            console.error("Gagal memuat video:", error);
+
+            feedStatus.textContent =
+                "Video belum dapat dimuat. Periksa koneksi internet atau pengaturan Firestore.";
+
+        }
+
     }
+
+    loadVideos();
 
 });
 </script>
