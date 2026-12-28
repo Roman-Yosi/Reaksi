@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="Posting dan bagikan video di REAKSI.">
+<meta name="description" content="Edit dan posting video di REAKSI.">
 <meta name="robots" content="noindex,nofollow">
-<title>Posting - REAKSI</title>
+<title>Posting Video - REAKSI</title>
 
 <link rel="stylesheet" href="css/style.css">
 
@@ -18,18 +18,16 @@
 :root {
     --gold:#d6ad55;
     --bg:#080808;
-    --panel:#171717;
+    --panel:#151515;
     --muted:#999;
     --border:#303030;
 }
 
-* {
-    box-sizing:border-box;
-}
+* {box-sizing:border-box}
 
 body {
     margin:0;
-    background:#080808;
+    background:var(--bg);
     color:#fff;
     font-family:Arial,sans-serif;
 }
@@ -37,15 +35,13 @@ body {
 .topbar {
     position:fixed;
     z-index:50;
-    top:0;
-    left:0;
-    right:0;
+    top:0;left:0;right:0;
     height:60px;
     background:#101010;
     border-bottom:1px solid #292929;
     display:flex;
     align-items:center;
-    padding:0 22px;
+    padding:0 20px;
 }
 
 .logo {
@@ -55,41 +51,28 @@ body {
     font-weight:900;
 }
 
-.logo span {
-    color:var(--gold);
-}
+.logo span {color:var(--gold)}
 
 .topbar-title {
-    margin-left:30px;
+    margin-left:25px;
     font-size:15px;
-    font-weight:700;
+    font-weight:bold;
 }
 
 .post-container {
-    max-width:1120px;
+    max-width:1150px;
     margin:auto;
-    padding:95px 22px 120px;
+    padding:90px 20px 110px;
 }
 
-.heading {
-    margin-bottom:25px;
-}
-
-.heading h1 {
-    font-size:26px;
-    margin:0 0 8px;
-}
-
-.heading p {
-    color:var(--muted);
-    font-size:14px;
-    margin:0;
-}
+.heading {margin-bottom:22px}
+.heading h1 {font-size:26px;margin:0 0 8px}
+.heading p {color:var(--muted);font-size:13px;margin:0}
 
 .login-warning {
     display:none;
     padding:14px;
-    margin-bottom:20px;
+    margin-bottom:18px;
     border:1px solid #725b2b;
     border-radius:9px;
     background:#211b10;
@@ -98,17 +81,14 @@ body {
     line-height:1.6;
 }
 
-.login-warning a {
-    color:var(--gold);
-    font-weight:bold;
-}
+.login-warning a {color:var(--gold);font-weight:bold}
 
 .editor {
     display:grid;
-    grid-template-columns:380px minmax(0,1fr);
-    gap:30px;
-    padding:26px;
-    background:#151515;
+    grid-template-columns:minmax(280px,380px) minmax(0,1fr);
+    gap:25px;
+    padding:22px;
+    background:var(--panel);
     border:1px solid #292929;
     border-radius:13px;
 }
@@ -116,19 +96,15 @@ body {
 .section-title {
     font-size:16px;
     font-weight:800;
-    margin:0 0 17px;
+    margin:0 0 15px;
 }
 
-/* VIDEO AREA */
-
-.video-column {
-    min-width:0;
-}
+.video-column,.details-column {min-width:0}
 
 .video-stage {
     width:100%;
     height:510px;
-    background:#090909;
+    background:#050505;
     border:1px dashed #555;
     border-radius:12px;
     display:flex;
@@ -138,70 +114,79 @@ body {
     position:relative;
 }
 
-.video-empty {
-    text-align:center;
-    padding:20px;
-}
-
+.video-empty {text-align:center;padding:20px}
 .video-empty .icon {
-    width:65px;
-    height:65px;
+    width:60px;height:60px;
     border-radius:50%;
     background:#292319;
     color:var(--gold);
     display:flex;
-    justify-content:center;
     align-items:center;
-    font-size:35px;
-    margin:0 auto 20px;
+    justify-content:center;
+    font-size:34px;
+    margin:0 auto 18px;
 }
 
-.video-empty h3 {
-    font-size:16px;
-    margin:0 0 9px;
-}
-
-.video-empty p {
-    font-size:12px;
-    line-height:1.6;
-    color:#999;
-    margin:0 0 20px;
-}
+.video-empty h3 {font-size:16px;margin:0 0 9px}
+.video-empty p {font-size:12px;color:#999;line-height:1.6}
 
 .choose-button {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
     background:var(--gold);
     color:#111;
     border:0;
     border-radius:7px;
-    padding:12px 23px;
+    padding:12px 22px;
     font-size:14px;
-    font-weight:800;
+    font-weight:bold;
     cursor:pointer;
 }
 
-.choose-button:hover {
-    background:#edc66e;
-}
+#videoInput,#musicInput {display:none}
 
-#videoInput {
+.preview-wrap {
     display:none;
+    position:relative;
+    width:100%;
+    height:100%;
+    background:#000;
 }
 
 #videoPreview {
-    display:none;
     width:100%;
     height:100%;
     object-fit:contain;
     background:#000;
 }
 
+#textOverlay {
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:90%;
+    text-align:center;
+    color:white;
+    font-size:30px;
+    font-weight:900;
+    text-shadow:2px 2px 5px #000;
+    overflow-wrap:anywhere;
+    pointer-events:none;
+    white-space:pre-wrap;
+}
+
+#stickerOverlay {
+    position:absolute;
+    left:50%;
+    top:30%;
+    transform:translate(-50%,-50%);
+    font-size:55px;
+    pointer-events:none;
+}
+
 .video-controls {
     display:none;
-    margin-top:12px;
-    gap:9px;
+    gap:8px;
+    margin-top:10px;
 }
 
 .secondary-button {
@@ -212,65 +197,163 @@ body {
     color:#fff;
     border-radius:7px;
     cursor:pointer;
-    font-size:13px;
+    font-size:12px;
 }
 
-.secondary-button:hover {
-    border-color:var(--gold);
-}
+.secondary-button:hover {border-color:var(--gold)}
 
 .video-note {
     color:#888;
     font-size:11px;
     line-height:1.6;
+    margin-top:10px;
+}
+
+/* EDITOR */
+
+.edit-panel {
+    margin-top:18px;
+    padding:16px;
+    background:#101010;
+    border:1px solid #303030;
+    border-radius:10px;
+}
+
+.edit-panel h3 {
+    font-size:14px;
+    margin:0 0 14px;
+    color:var(--gold);
+}
+
+.edit-group {margin-bottom:16px}
+.edit-group:last-child {margin-bottom:0}
+
+.edit-group label,.form-group label {
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.edit-group input[type="text"],
+.edit-group input[type="number"],
+.edit-group select,
+.edit-group textarea,
+.form-group input,
+.form-group textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #3a3a3a;
+    border-radius:7px;
+    background:#080808;
+    color:white;
+    outline:none;
+    font-family:Arial,sans-serif;
+    font-size:13px;
+}
+
+.edit-group input:focus,
+.edit-group select:focus,
+.edit-group textarea:focus,
+.form-group input:focus,
+.form-group textarea:focus {border-color:var(--gold)}
+
+.edit-group input[type="range"] {
+    width:100%;
+    accent-color:var(--gold);
+}
+
+.range-value {
+    color:var(--gold);
+    font-size:11px;
+    margin-top:5px;
+}
+
+.edit-row {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.color-input {
+    width:100%;
+    height:42px;
+    border:1px solid #444;
+    background:#080808;
+    border-radius:7px;
+}
+
+.sticker-list {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.sticker-option {
+    width:43px;
+    height:43px;
+    border:1px solid #444;
+    border-radius:8px;
+    background:#222;
+    font-size:23px;
+    cursor:pointer;
+}
+
+.sticker-option.active {
+    border:2px solid var(--gold);
+    background:#352b18;
+}
+
+.trim-info {
+    color:#999;
+    font-size:11px;
+    line-height:1.6;
+    margin-top:7px;
+}
+
+.editor-actions {
+    display:flex;
+    gap:8px;
     margin-top:12px;
+}
+
+.gold-button {
+    flex:1;
+    background:var(--gold);
+    color:#111;
+    border:0;
+    padding:12px;
+    border-radius:7px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.dark-button {
+    flex:1;
+    background:#292929;
+    color:white;
+    border:1px solid #444;
+    padding:12px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.edit-status {
+    display:none;
+    margin-top:12px;
+    font-size:12px;
+    color:var(--gold);
+    line-height:1.6;
 }
 
 /* FORM */
 
-.details-column {
-    min-width:0;
-}
-
-.form-group {
-    margin-bottom:21px;
-}
-
-.form-group label {
-    display:block;
-    font-size:14px;
-    font-weight:700;
-    margin-bottom:9px;
-}
-
-.form-group input,
-.form-group textarea {
-    display:block;
-    width:100%;
-    padding:14px;
-    background:#090909;
-    color:white;
-    border:1px solid #3a3a3a;
-    border-radius:8px;
-    outline:none;
-    font-size:14px;
-    font-family:inherit;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-    border-color:var(--gold);
-}
+.form-group {margin-bottom:20px}
 
 .form-group textarea {
-    height:150px;
+    height:130px;
     resize:vertical;
     line-height:1.6;
-}
-
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-    color:#777;
 }
 
 .counter {
@@ -281,10 +364,10 @@ body {
 }
 
 .field-note {
-    font-size:11px;
     color:#888;
-    line-height:1.6;
+    font-size:11px;
     margin-top:7px;
+    line-height:1.6;
 }
 
 .post-info {
@@ -294,41 +377,29 @@ body {
     color:#aaa;
     font-size:12px;
     line-height:1.7;
-    margin-bottom:20px;
+    margin-bottom:18px;
 }
 
-.post-info strong {
-    color:var(--gold);
-}
+.post-info strong {color:var(--gold)}
 
-/* PROGRESS */
-
-.progress-container {
-    display:none;
-    margin:18px 0;
-}
-
+.progress-container {display:none;margin:18px 0}
 .progress-track {
     height:8px;
     border-radius:20px;
     background:#333;
     overflow:hidden;
 }
-
 .progress-bar {
     height:100%;
-    width:0%;
+    width:0;
     background:var(--gold);
     transition:width .2s;
 }
-
 .progress-text {
     margin-top:9px;
     color:var(--gold);
     font-size:12px;
 }
-
-/* STATUS */
 
 .post-status {
     display:none;
@@ -339,26 +410,14 @@ body {
     font-size:13px;
     line-height:1.6;
 }
-
-.post-status.success {
-    color:#8ee6a3;
-}
-
-.post-status.error {
-    color:#ff8888;
-}
-
-.post-status.info {
-    color:var(--gold);
-}
-
-/* ACTIONS */
+.post-status.success {color:#8ee6a3}
+.post-status.error {color:#ff8888}
+.post-status.info {color:var(--gold)}
 
 .post-actions {
     display:flex;
-    align-items:center;
     gap:12px;
-    margin-top:25px;
+    margin-top:22px;
 }
 
 .cancel-button {
@@ -369,7 +428,7 @@ body {
     color:#fff;
     text-decoration:none;
     font-size:13px;
-    font-weight:700;
+    font-weight:bold;
 }
 
 .post-button {
@@ -382,28 +441,15 @@ body {
     font-size:15px;
     font-weight:900;
     cursor:pointer;
-    transition:.2s;
 }
 
-.post-button:hover:not(:disabled) {
-    background:#edc66e;
-    transform:translateY(-1px);
-}
-
-.post-button:disabled {
-    opacity:.4;
-    cursor:not-allowed;
-}
-
-/* BOTTOM NAV */
+.post-button:disabled {opacity:.4;cursor:not-allowed}
 
 .bottom-nav {
     position:fixed;
     z-index:60;
-    bottom:0;
-    left:0;
-    right:0;
-    height:65px;
+    bottom:0;left:0;right:0;
+    min-height:65px;
     background:#101010;
     border-top:1px solid #303030;
     display:flex;
@@ -424,79 +470,34 @@ body {
     font-size:11px;
 }
 
-.bottom-nav a span {
-    font-size:23px;
-}
-
-.bottom-nav a.selected {
-    color:var(--gold);
-}
+.bottom-nav a span {font-size:23px}
+.bottom-nav a.selected {color:var(--gold)}
 
 .bottom-nav .upload-button span {
     background:var(--gold);
     color:#111;
-    width:43px;
-    height:29px;
+    width:43px;height:29px;
     border-radius:8px;
     display:flex;
-    justify-content:center;
     align-items:center;
+    justify-content:center;
     font-size:27px;
     font-weight:bold;
 }
 
-/* MOBILE */
-
 @media(max-width:800px) {
-    .post-container {
-        padding:82px 13px 105px;
-    }
-
-    .editor {
-        grid-template-columns:1fr;
-        padding:16px;
-        gap:27px;
-    }
-
-    .video-stage {
-        height:440px;
-        max-width:340px;
-        margin:auto;
-    }
-
-    .video-controls {
-        max-width:340px;
-        margin:12px auto 0;
-    }
-
-    .video-note {
-        max-width:340px;
-        margin:12px auto 0;
-    }
-
-    .heading h1 {
-        font-size:23px;
-    }
+    .post-container {padding:82px 12px 105px}
+    .editor {grid-template-columns:1fr;padding:13px;gap:25px}
+    .video-stage {height:440px;max-width:340px;margin:auto}
+    .video-controls,.video-note {max-width:340px;margin-left:auto;margin-right:auto}
+    .heading h1 {font-size:23px}
 }
 
 @media(max-width:380px) {
-    .video-stage {
-        height:390px;
-    }
-
-    .editor {
-        padding:12px;
-    }
-
-    .post-actions {
-        flex-direction:column-reverse;
-    }
-
-    .post-button,
-    .cancel-button {
-        width:100%;
-        text-align:center;
-    }
+    .video-stage {height:390px}
+    .edit-row {grid-template-columns:1fr}
+    .post-actions {flex-direction:column-reverse}
+    .post-button,.cancel-button {width:100%;text-align:center}
 }
 </style>
 </head>
@@ -505,228 +506,289 @@ body {
 
 <header class="topbar">
     <a href="index.html" class="logo">REAKSI<span>.</span></a>
-    <div class="topbar-title">Posting</div>
+    <div class="topbar-title">Posting Video</div>
 </header>
 
 <main class="post-container">
 
-    <div class="heading">
-        <h1>Posting video</h1>
-        <p>Bagikan video dan ceritakan momenmu kepada komunitas REAKSI.</p>
+<div class="heading">
+    <h1>Posting video</h1>
+    <p>Edit video dan bagikan momenmu kepada komunitas REAKSI.</p>
+</div>
+
+<div id="loginWarning" class="login-warning">
+    Kamu harus masuk ke akun REAKSI sebelum memublikasikan video.
+    <br>
+    <a href="login.html">Masuk ke akun sekarang →</a>
+</div>
+
+<form id="postForm">
+
+<div class="editor">
+
+<section class="video-column">
+
+<h3 class="section-title">Pratinjau video</h3>
+
+<div class="video-stage">
+
+    <div class="video-empty" id="videoEmpty">
+        <div class="icon">＋</div>
+        <h3>Pilih video untuk diedit</h3>
+        <p>Pilih video dari perangkat kamu sebelum menggunakan editor.</p>
+        <button type="button" class="choose-button" id="chooseVideo">
+            Pilih video
+        </button>
     </div>
 
-    <div id="loginWarning" class="login-warning">
-        Kamu harus masuk ke akun REAKSI sebelum memublikasikan video.
-        <br>
-        <a href="login.html">Masuk ke akun sekarang →</a>
+    <div class="preview-wrap" id="previewWrap">
+        <video id="videoPreview" controls playsinline></video>
+        <div id="stickerOverlay"></div>
+        <div id="textOverlay"></div>
     </div>
 
-    <form id="postForm">
+</div>
 
-        <div class="editor">
+<input type="file" id="videoInput" accept="video/*">
 
-            <!-- KOLOM VIDEO -->
+<div class="video-controls" id="videoControls">
+    <button type="button" class="secondary-button" id="changeVideo">Ganti video</button>
+    <button type="button" class="secondary-button" id="removeVideo">Hapus video</button>
+</div>
 
-            <section class="video-column">
+<div class="video-note">
+    Ukuran maksimal video asli 100 MB. Gunakan pratinjau untuk memeriksa hasil edit.
+</div>
 
-                <h3 class="section-title">Video</h3>
+<!-- EDITOR VIDEO -->
 
-                <div class="video-stage" id="videoStage">
+<div class="edit-panel">
 
-                    <div class="video-empty" id="videoEmpty">
+<h3>✂️ Potong video</h3>
 
-                        <div class="icon">＋</div>
+<div class="edit-row">
+    <div class="edit-group">
+        <label for="trimStart">Mulai (detik)</label>
+        <input type="number" id="trimStart" min="0" step="0.1" value="0">
+    </div>
 
-                        <h3>Pilih video untuk diunggah</h3>
+    <div class="edit-group">
+        <label for="trimEnd">Akhir (detik)</label>
+        <input type="number" id="trimEnd" min="0" step="0.1" value="0">
+    </div>
+</div>
 
-                        <p>
-                            Pilih video dari perangkat kamu.
-                            Pastikan video dapat diputar sebelum diposting.
-                        </p>
+<div class="trim-info" id="durationInfo">
+    Pilih video untuk mengetahui durasinya.
+</div>
 
-                        <button
-                            type="button"
-                            class="choose-button"
-                            id="chooseVideo"
-                        >
-                            Pilih video
-                        </button>
+<div class="editor-actions">
+    <button type="button" class="dark-button" id="previewTrim">Pratinjau potongan</button>
+    <button type="button" class="dark-button" id="resetTrim">Reset</button>
+</div>
 
-                    </div>
+</div>
 
-                    <video
-                        id="videoPreview"
-                        controls
-                        playsinline
-                    ></video>
+<div class="edit-panel">
 
-                </div>
+<h3>✨ Efek dan filter</h3>
 
-                <input
-                    type="file"
-                    id="videoInput"
-                    accept="video/*"
-                >
+<div class="edit-group">
+    <label for="videoFilter">Pilih filter video</label>
+    <select id="videoFilter">
+        <option value="none">Normal</option>
+        <option value="grayscale(100%)">Hitam putih</option>
+        <option value="sepia(80%)">Vintage</option>
+        <option value="brightness(1.3) saturate(1.2)">Cerah</option>
+        <option value="contrast(1.3) saturate(1.4)">Kontras</option>
+        <option value="saturate(1.8)">Warna tajam</option>
+        <option value="hue-rotate(35deg)">Warna hangat</option>
+        <option value="blur(1.5px)">Soft blur</option>
+    </select>
+</div>
 
-                <div class="video-controls" id="videoControls">
+<div class="edit-group">
+    <label for="brightness">Kecerahan</label>
+    <input type="range" id="brightness" min="50" max="150" value="100">
+    <div class="range-value" id="brightnessValue">100%</div>
+</div>
 
-                    <button
-                        type="button"
-                        class="secondary-button"
-                        id="changeVideo"
-                    >
-                        Ganti video
-                    </button>
+<div class="edit-group">
+    <label for="saturation">Saturasi warna</label>
+    <input type="range" id="saturation" min="0" max="200" value="100">
+    <div class="range-value" id="saturationValue">100%</div>
+</div>
 
-                    <button
-                        type="button"
-                        class="secondary-button"
-                        id="removeVideo"
-                    >
-                        Hapus video
-                    </button>
+</div>
 
-                </div>
+<div class="edit-panel">
 
-                <div class="video-note">
-                    Format video mengikuti dukungan browser.
-                    Ukuran maksimal 100 MB.
-                </div>
+<h3>🔤 Tambahkan teks ke video</h3>
 
-            </section>
+<div class="edit-group">
+    <label for="overlayText">Tulisan pada video</label>
+    <textarea id="overlayText" rows="3" placeholder="Tulis sesuatu pada video..."></textarea>
+</div>
 
-            <!-- KOLOM DETAIL -->
+<div class="edit-row">
+    <div class="edit-group">
+        <label for="textColor">Warna teks</label>
+        <input type="color" id="textColor" class="color-input" value="#ffffff">
+    </div>
 
-            <section class="details-column">
+    <div class="edit-group">
+        <label for="textSize">Ukuran teks</label>
+        <input type="range" id="textSize" min="16" max="64" value="32">
+        <div class="range-value" id="textSizeValue">32 px</div>
+    </div>
+</div>
 
-                <h3 class="section-title">Detail postingan</h3>
+<div class="edit-group">
+    <label for="textPosition">Posisi teks</label>
+    <select id="textPosition">
+        <option value="top">Atas</option>
+        <option value="center" selected>Tengah</option>
+        <option value="bottom">Bawah</option>
+    </select>
+</div>
 
-                <div class="form-group">
+<div class="field-note">
+    Teks yang kamu masukkan akan ikut dirender ke video hasil ekspor.
+</div>
 
-                    <label for="videoTitle">Judul video</label>
+</div>
 
-                    <input
-                        type="text"
-                        id="videoTitle"
-                        maxlength="100"
-                        placeholder="Tambahkan judul video..."
-                        required
-                    >
+<div class="edit-panel">
 
-                    <div class="counter">
-                        <span id="titleCount">0</span>/100
-                    </div>
+<h3>😊 Tambahkan stiker</h3>
 
-                </div>
+<div class="sticker-list" id="stickerList">
+    <button type="button" class="sticker-option active" data-sticker="">✕</button>
+    <button type="button" class="sticker-option" data-sticker="❤️">❤️</button>
+    <button type="button" class="sticker-option" data-sticker="🔥">🔥</button>
+    <button type="button" class="sticker-option" data-sticker="😍">😍</button>
+    <button type="button" class="sticker-option" data-sticker="😂">😂</button>
+    <button type="button" class="sticker-option" data-sticker="✨">✨</button>
+    <button type="button" class="sticker-option" data-sticker="🌟">🌟</button>
+    <button type="button" class="sticker-option" data-sticker="🎵">🎵</button>
+    <button type="button" class="sticker-option" data-sticker="💯">💯</button>
+</div>
 
-                <div class="form-group">
+</div>
 
-                    <label for="videoDescription">Deskripsi</label>
+<div class="edit-panel">
 
-                    <textarea
-                        id="videoDescription"
-                        maxlength="2200"
-                        placeholder="Ceritakan tentang video kamu..."
-                        required
-                    ></textarea>
+<h3>🎵 Musik dan suara</h3>
 
-                    <div class="counter">
-                        <span id="descriptionCount">0</span>/2200
-                    </div>
+<div class="edit-group">
+    <label>Musik tambahan dari perangkat</label>
+    <button type="button" class="choose-button" id="chooseMusic">
+        Pilih musik
+    </button>
+    <input type="file" id="musicInput" accept="audio/*">
+    <div class="field-note" id="musicName">Belum ada musik tambahan.</div>
+</div>
 
-                </div>
+<div class="edit-group">
+    <label for="videoVolume">Volume suara asli video</label>
+    <input type="range" id="videoVolume" min="0" max="100" value="100">
+    <div class="range-value" id="videoVolumeValue">100%</div>
+</div>
 
-                <div class="form-group">
+<div class="edit-group">
+    <label for="musicVolume">Volume musik tambahan</label>
+    <input type="range" id="musicVolume" min="0" max="100" value="70">
+    <div class="range-value" id="musicVolumeValue">70%</div>
+</div>
 
-                    <label for="videoHashtags">Hashtag</label>
+<div class="field-note">
+    Gunakan musik yang kamu miliki atau berhak untuk menggunakannya.
+</div>
 
-                    <input
-                        type="text"
-                        id="videoHashtags"
-                        placeholder="#reaksi #video #kreator"
-                    >
+</div>
 
-                    <div class="field-note">
-                        Tambahkan hashtag agar video lebih mudah ditemukan.
-                    </div>
+<div class="edit-panel">
 
-                </div>
+<h3>📦 Hasil edit</h3>
+<div class="field-note">
+    Tekan tombol ekspor untuk memproses potongan, filter, teks, stiker, dan musik menjadi satu video.
+</div>
 
-                <div class="post-info">
-                    <strong>Publikasi video</strong><br>
-                    Video akan dipublikasikan agar dapat ditonton oleh semua orang di REAKSI.
-                    Pastikan kamu memiliki hak untuk membagikan video tersebut.
-                </div>
+<div class="editor-actions">
+    <button type="button" class="gold-button" id="exportButton">
+        Ekspor hasil edit
+    </button>
+</div>
 
-                <div id="progressContainer" class="progress-container">
+<div class="edit-status" id="editStatus"></div>
 
-                    <div class="progress-track">
-                        <div id="progressBar" class="progress-bar"></div>
-                    </div>
+</div>
 
-                    <div id="progressText" class="progress-text">
-                        Menyiapkan unggahan...
-                    </div>
+</section>
 
-                </div>
+<!-- DETAIL POSTINGAN -->
 
-                <div id="postStatus" class="post-status"></div>
+<section class="details-column">
 
-                <div class="post-actions">
+<h3 class="section-title">Detail postingan</h3>
 
-                    <a href="index.html" class="cancel-button">
-                        Batal
-                    </a>
+<div class="form-group">
+    <label for="videoTitle">Judul video</label>
+    <input type="text" id="videoTitle" maxlength="100"
+        placeholder="Tambahkan judul video..." required>
+    <div class="counter"><span id="titleCount">0</span>/100</div>
+</div>
 
-                    <button
-                        type="submit"
-                        id="postButton"
-                        class="post-button"
-                        disabled
-                    >
-                        Posting
-                    </button>
+<div class="form-group">
+    <label for="videoDescription">Deskripsi</label>
+    <textarea id="videoDescription" maxlength="2200"
+        placeholder="Ceritakan tentang video kamu..." required></textarea>
+    <div class="counter"><span id="descriptionCount">0</span>/2200</div>
+</div>
 
-                </div>
+<div class="form-group">
+    <label for="videoHashtags">Hashtag</label>
+    <input type="text" id="videoHashtags"
+        placeholder="#reaksi #video #kreator">
+    <div class="field-note">Tambahkan hashtag agar video lebih mudah ditemukan.</div>
+</div>
 
-            </section>
+<div class="post-info">
+    <strong>Publikasi video</strong><br>
+    Video akan dipublikasikan agar dapat ditonton oleh semua orang di REAKSI.
+    Pastikan kamu memiliki hak untuk membagikan video dan musik.
+</div>
 
-        </div>
+<div id="progressContainer" class="progress-container">
+    <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div id="progressText" class="progress-text">Menyiapkan unggahan...</div>
+</div>
 
-    </form>
+<div id="postStatus" class="post-status"></div>
 
+<div class="post-actions">
+    <a href="index.html" class="cancel-button">Batal</a>
+    <button type="submit" id="postButton" class="post-button" disabled>
+        Posting
+    </button>
+</div>
+
+</section>
+</div>
+</form>
 </main>
 
 <nav class="bottom-nav">
-
-    <a href="index.html">
-        <span>⌂</span>
-        <small>Beranda</small>
-    </a>
-
-    <a href="search.html">
-        <span>⌕</span>
-        <small>Temukan</small>
-    </a>
-
-    <a href="upload.html" class="upload-button selected">
-        <span>＋</span>
-    </a>
-
-    <a href="messages.html">
-        <span>✉</span>
-        <small>Pesan</small>
-    </a>
-
-    <a href="profile.html">
-        <span>♙</span>
-        <small>Profil</small>
-    </a>
-
+    <a href="index.html"><span>⌂</span><small>Beranda</small></a>
+    <a href="search.html"><span>⌕</span><small>Temukan</small></a>
+    <a href="upload.html" class="upload-button selected"><span>＋</span></a>
+    <a href="messages.html"><span>✉</span><small>Pesan</small></a>
+    <a href="profile.html"><span>♙</span><small>Profil</small></a>
 </nav>
 
 <script>
-
 // =====================================
 // FIREBASE
 // =====================================
@@ -741,13 +803,10 @@ const firebaseConfig = {
     measurementId: "G-MC8FJDJ7V6"
 };
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const db = firebase.firestore();
 const auth = firebase.auth();
-
 
 // =====================================
 // CLOUDINARY
@@ -761,339 +820,774 @@ const CLOUDINARY_URL =
     CLOUDINARY_CLOUD_NAME +
     "/video/upload";
 
-
 // =====================================
 // ELEMENT
 // =====================================
 
-const postForm = document.getElementById("postForm");
+const $ = id => document.getElementById(id);
 
-const videoInput = document.getElementById("videoInput");
-const videoPreview = document.getElementById("videoPreview");
-const videoEmpty = document.getElementById("videoEmpty");
-const chooseVideo = document.getElementById("chooseVideo");
-const changeVideo = document.getElementById("changeVideo");
-const removeVideo = document.getElementById("removeVideo");
-const videoControls = document.getElementById("videoControls");
+const postForm = $("postForm");
+const videoInput = $("videoInput");
+const musicInput = $("musicInput");
+const videoPreview = $("videoPreview");
+const previewWrap = $("previewWrap");
+const videoEmpty = $("videoEmpty");
+const chooseVideo = $("chooseVideo");
+const changeVideo = $("changeVideo");
+const removeVideo = $("removeVideo");
+const videoControls = $("videoControls");
 
-const videoTitle = document.getElementById("videoTitle");
-const videoDescription = document.getElementById("videoDescription");
-const videoHashtags = document.getElementById("videoHashtags");
+const postButton = $("postButton");
+const postStatus = $("postStatus");
+const progressContainer = $("progressContainer");
+const progressBar = $("progressBar");
+const progressText = $("progressText");
+const loginWarning = $("loginWarning");
 
-const postButton = document.getElementById("postButton");
-const postStatus = document.getElementById("postStatus");
-
-const progressContainer = document.getElementById("progressContainer");
-const progressBar = document.getElementById("progressBar");
-const progressText = document.getElementById("progressText");
-
-const loginWarning = document.getElementById("loginWarning");
+const editStatus = $("editStatus");
+const textOverlay = $("textOverlay");
+const stickerOverlay = $("stickerOverlay");
 
 let currentUser = null;
 let selectedFile = null;
+let editedFile = null;
 let previewUrl = null;
+let musicFile = null;
+let musicUrl = null;
 let posting = false;
-
+let exporting = false;
+let selectedSticker = "";
 
 // =====================================
 // STATUS
 // =====================================
 
-function showStatus(message, type) {
-
+function showStatus(message,type) {
     postStatus.style.display = "block";
     postStatus.className = "post-status " + type;
     postStatus.textContent = message;
-
 }
 
-
-// =====================================
-// FORM VALIDATION
-// =====================================
-
-function checkForm() {
-
-    postButton.disabled =
-        !currentUser ||
-        !selectedFile ||
-        !videoTitle.value.trim() ||
-        !videoDescription.value.trim() ||
-        posting;
-
+function showEditStatus(message) {
+    editStatus.style.display = "block";
+    editStatus.textContent = message;
 }
-
 
 // =====================================
 // USERNAME
 // =====================================
 
 function getUsername(user) {
-
     return String(
         user.displayName ||
         (user.email ? user.email.split("@")[0] : "pengguna")
-    )
-    .trim()
-    .replace(/^@+/, "")
-    .toLowerCase();
-
+    ).trim().replace(/^@+/,"").toLowerCase();
 }
 
+// =====================================
+// VALIDASI
+// =====================================
+
+function checkForm() {
+    postButton.disabled =
+        !currentUser ||
+        !selectedFile ||
+        !videoTitle.value.trim() ||
+        !videoDescription.value.trim() ||
+        posting ||
+        exporting;
+}
 
 // =====================================
 // PILIH VIDEO
 // =====================================
 
 function openVideoPicker() {
-
-    if (posting) return;
-
+    if (posting || exporting) return;
     videoInput.click();
-
 }
 
-chooseVideo.addEventListener("click", openVideoPicker);
+chooseVideo.addEventListener("click",openVideoPicker);
+changeVideo.addEventListener("click",openVideoPicker);
 
-changeVideo.addEventListener("click", openVideoPicker);
-
-
-videoInput.addEventListener("change", function() {
-
+videoInput.addEventListener("change",function() {
     const file = videoInput.files[0];
-
     if (!file) return;
 
     if (!file.type.startsWith("video/")) {
-
-        showStatus("File yang dipilih bukan video.", "error");
-
+        showStatus("File yang dipilih bukan video.","error");
         videoInput.value = "";
-
         return;
     }
 
     if (file.size > 100 * 1024 * 1024) {
-
-        showStatus(
-            "Ukuran video melebihi batas 100 MB.",
-            "error"
-        );
-
+        showStatus("Ukuran video melebihi batas 100 MB.","error");
         videoInput.value = "";
-
         return;
     }
 
     selectedFile = file;
+    editedFile = null;
 
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
 
     previewUrl = URL.createObjectURL(file);
-
     videoPreview.src = previewUrl;
-    videoPreview.style.display = "block";
+    videoPreview.style.filter = "none";
 
     videoEmpty.style.display = "none";
+    previewWrap.style.display = "block";
     videoControls.style.display = "flex";
 
-    showStatus(
-        "Video berhasil dipilih. Lengkapi detail postingan.",
-        "success"
-    );
+    videoPreview.onloadedmetadata = function() {
+        $("trimStart").value = 0;
+        $("trimEnd").value = videoPreview.duration.toFixed(1);
+        $("trimEnd").max = videoPreview.duration.toFixed(1);
 
+        $("durationInfo").textContent =
+            "Durasi video: " + videoPreview.duration.toFixed(1) +
+            " detik. Atur bagian awal dan akhir yang ingin digunakan.";
+
+        updatePreviewEffects();
+    };
+
+    showStatus("Video berhasil dipilih. Kamu bisa mulai mengedit.","success");
     checkForm();
-
 });
-
 
 // =====================================
 // HAPUS VIDEO
 // =====================================
 
-removeVideo.addEventListener("click", function() {
-
-    if (posting) return;
+removeVideo.addEventListener("click",function() {
+    if (posting || exporting) return;
 
     selectedFile = null;
-
+    editedFile = null;
     videoInput.value = "";
 
     videoPreview.pause();
     videoPreview.removeAttribute("src");
     videoPreview.load();
 
-    videoPreview.style.display = "none";
+    previewWrap.style.display = "none";
     videoEmpty.style.display = "block";
     videoControls.style.display = "none";
 
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
 
     checkForm();
-
-    showStatus("Video telah dihapus dari pilihan.", "info");
-
+    showStatus("Video telah dihapus.","info");
 });
 
+// =====================================
+// PREVIEW FILTER
+// =====================================
+
+function getFilter() {
+    const brightness = Number($("brightness").value);
+    const saturation = Number($("saturation").value);
+    const selectedFilter = $("videoFilter").value;
+
+    return selectedFilter + " brightness(" +
+        brightness + "%) saturate(" + saturation + "%)";
+}
+
+function updatePreviewEffects() {
+    videoPreview.style.filter = getFilter();
+
+    textOverlay.textContent = $("overlayText").value;
+    textOverlay.style.color = $("textColor").value;
+    textOverlay.style.fontSize = $("textSize").value + "px";
+
+    const position = $("textPosition").value;
+    textOverlay.style.top =
+        position === "top" ? "15%" :
+        position === "bottom" ? "85%" : "50%";
+
+    stickerOverlay.textContent = selectedSticker;
+}
+
+[
+    "videoFilter","brightness","saturation",
+    "overlayText","textColor","textSize","textPosition"
+].forEach(id => {
+    $(id).addEventListener("input",updatePreviewEffects);
+    $(id).addEventListener("change",updatePreviewEffects);
+});
+
+$("brightness").addEventListener("input",function() {
+    $("brightnessValue").textContent = this.value + "%";
+});
+
+$("saturation").addEventListener("input",function() {
+    $("saturationValue").textContent = this.value + "%";
+});
+
+$("textSize").addEventListener("input",function() {
+    $("textSizeValue").textContent = this.value + " px";
+});
+
+// =====================================
+// STIKER
+// =====================================
+
+document.querySelectorAll(".sticker-option").forEach(button => {
+    button.addEventListener("click",function() {
+        document.querySelectorAll(".sticker-option").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+        selectedSticker = this.dataset.sticker || "";
+        updatePreviewEffects();
+    });
+});
+
+// =====================================
+// POTONG VIDEO
+// =====================================
+
+$("previewTrim").addEventListener("click",function() {
+    if (!selectedFile) {
+        showEditStatus("Pilih video terlebih dahulu.");
+        return;
+    }
+
+    const start = Number($("trimStart").value);
+    const end = Number($("trimEnd").value);
+
+    if (start < 0 || end <= start || end > videoPreview.duration) {
+        showEditStatus("Rentang potongan video tidak valid.");
+        return;
+    }
+
+    videoPreview.currentTime = start;
+    videoPreview.play().catch(() => {});
+    showEditStatus("Pratinjau dimulai dari " + start + " detik.");
+});
+
+$("resetTrim").addEventListener("click",function() {
+    if (!selectedFile) return;
+    $("trimStart").value = 0;
+    $("trimEnd").value = videoPreview.duration.toFixed(1);
+    videoPreview.currentTime = 0;
+    showEditStatus("Potongan video dikembalikan ke durasi penuh.");
+});
+
+videoPreview.addEventListener("timeupdate",function() {
+    const end = Number($("trimEnd").value);
+    const start = Number($("trimStart").value);
+
+    if (videoPreview.currentTime >= end && !videoPreview.paused) {
+        videoPreview.pause();
+        videoPreview.currentTime = start;
+    }
+});
+
+// =====================================
+// MUSIK
+// =====================================
+
+$("chooseMusic").addEventListener("click",function() {
+    if (!posting && !exporting) musicInput.click();
+});
+
+musicInput.addEventListener("change",function() {
+    const file = musicInput.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("audio/")) {
+        showEditStatus("File yang dipilih bukan audio.");
+        musicInput.value = "";
+        return;
+    }
+
+    musicFile = file;
+
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
+    musicUrl = URL.createObjectURL(file);
+
+    $("musicName").textContent = "Musik dipilih: " + file.name;
+    showEditStatus("Musik tambahan siap digunakan.");
+});
+
+$("videoVolume").addEventListener("input",function() {
+    $("videoVolumeValue").textContent = this.value + "%";
+});
+
+$("musicVolume").addEventListener("input",function() {
+    $("musicVolumeValue").textContent = this.value + "%";
+});
 
 // =====================================
 // COUNTER
 // =====================================
 
-videoTitle.addEventListener("input", function() {
-
-    document.getElementById("titleCount").textContent =
-        videoTitle.value.length;
-
+$("videoTitle").addEventListener("input",function() {
+    $("titleCount").textContent = this.value.length;
     checkForm();
-
 });
 
-videoDescription.addEventListener("input", function() {
-
-    document.getElementById("descriptionCount").textContent =
-        videoDescription.value.length;
-
+$("videoDescription").addEventListener("input",function() {
+    $("descriptionCount").textContent = this.value.length;
     checkForm();
-
 });
 
-videoHashtags.addEventListener("input", checkForm);
+$("videoHashtags").addEventListener("input",checkForm);
 
+// =====================================
+// CANVAS RENDER EXPORT
+// =====================================
+
+function waitForEvent(target,eventName) {
+    return new Promise((resolve,reject) => {
+        const onSuccess = () => {
+            cleanup();
+            resolve();
+        };
+
+        const onError = () => {
+            cleanup();
+            reject(new Error("Gagal memproses media video."));
+        };
+
+        function cleanup() {
+            target.removeEventListener(eventName,onSuccess);
+            target.removeEventListener("error",onError);
+        }
+
+        target.addEventListener(eventName,onSuccess,{once:true});
+        target.addEventListener("error",onError,{once:true});
+    });
+}
+
+function canvasFilter() {
+    return getFilter();
+}
+
+function drawEditedFrame(ctx,canvas) {
+    const vw = videoPreview.videoWidth;
+    const vh = videoPreview.videoHeight;
+
+    if (!vw || !vh) return;
+
+    const scale = Math.min(canvas.width/vw,canvas.height/vh);
+    const width = vw * scale;
+    const height = vh * scale;
+    const x = (canvas.width-width)/2;
+    const y = (canvas.height-height)/2;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.save();
+    ctx.filter = canvasFilter();
+    ctx.drawImage(videoPreview,x,y,width,height);
+    ctx.restore();
+
+    // STIKER
+    if (selectedSticker) {
+        ctx.save();
+        ctx.font = "65px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(selectedSticker,canvas.width/2,canvas.height*0.28);
+        ctx.restore();
+    }
+
+    // TEKS
+    const text = $("overlayText").value.trim();
+
+    if (text) {
+        const fontSize = Number($("textSize").value) * 2;
+        const maxWidth = canvas.width * 0.88;
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = "";
+
+        ctx.save();
+        ctx.font = "bold " + fontSize + "px Arial";
+
+        words.forEach(word => {
+            const test = line ? line + " " + word : word;
+
+            if (ctx.measureText(test).width > maxWidth && line) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = test;
+            }
+        });
+
+        if (line) lines.push(line);
+
+        const lineHeight = fontSize * 1.25;
+        const totalHeight = lines.length * lineHeight;
+
+        const position = $("textPosition").value;
+
+        let centerY =
+            position === "top" ? canvas.height * 0.16 :
+            position === "bottom" ? canvas.height * 0.84 :
+            canvas.height * 0.5;
+
+        const startY = centerY - totalHeight/2;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = Math.max(3,fontSize/10);
+        ctx.strokeStyle = "rgba(0,0,0,.85)";
+        ctx.fillStyle = $("textColor").value;
+
+        lines.forEach((lineText,index) => {
+            const y = startY + index*lineHeight + lineHeight/2;
+            ctx.strokeText(lineText,canvas.width/2,y,maxWidth);
+            ctx.fillText(lineText,canvas.width/2,y,maxWidth);
+        });
+
+        ctx.restore();
+    }
+}
+
+async function exportEditedVideo() {
+    if (!selectedFile) throw new Error("Pilih video terlebih dahulu.");
+
+    if (!window.MediaRecorder ||
+        !HTMLCanvasElement.prototype.captureStream) {
+        throw new Error(
+            "Browser ini belum mendukung ekspor video. Coba gunakan Chrome versi terbaru."
+        );
+    }
+
+    const start = Number($("trimStart").value);
+    const end = Number($("trimEnd").value);
+
+    if (
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        start < 0 ||
+        end <= start ||
+        end > videoPreview.duration
+    ) {
+        throw new Error("Atur waktu awal dan akhir video dengan benar.");
+    }
+
+    const canvas = document.createElement("canvas");
+
+    const sourceWidth = videoPreview.videoWidth || 720;
+    const sourceHeight = videoPreview.videoHeight || 1280;
+
+    const ratio = Math.min(1,1280/sourceHeight,720/sourceWidth);
+
+    canvas.width = Math.max(2,Math.round(sourceWidth*ratio/2)*2);
+    canvas.height = Math.max(2,Math.round(sourceHeight*ratio/2)*2);
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) throw new Error("Canvas tidak dapat digunakan.");
+
+    const canvasStream = canvas.captureStream(30);
+    let outputStream = canvasStream;
+
+    let audioContext = null;
+    let audioDestination = null;
+    let videoAudioSource = null;
+    let musicSource = null;
+    let musicElement = null;
+    let musicObjectUrl = null;
+
+    try {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (AudioContextClass) {
+            audioContext = new AudioContextClass();
+            await audioContext.resume();
+
+            audioDestination = audioContext.createMediaStreamDestination();
+
+            // Suara asli video
+            if (videoPreview.captureStream) {
+                const sourceStream = videoPreview.captureStream();
+                const audioTracks = sourceStream.getAudioTracks();
+
+                if (audioTracks.length) {
+                    videoAudioSource = audioContext.createMediaStreamSource(
+                        new MediaStream(audioTracks)
+                    );
+
+                    const originalGain = audioContext.createGain();
+                    originalGain.gain.value =
+                        Number($("videoVolume").value)/100;
+
+                    videoAudioSource.connect(originalGain);
+                    originalGain.connect(audioDestination);
+                }
+            }
+
+            // Musik tambahan
+            if (musicFile) {
+                musicObjectUrl = URL.createObjectURL(musicFile);
+                musicElement = new Audio(musicObjectUrl);
+                musicElement.preload = "auto";
+                musicElement.volume = 1;
+
+                await waitForEvent(musicElement,"canplay");
+
+                musicSource = audioContext.createMediaElementSource(musicElement);
+
+                const musicGain = audioContext.createGain();
+                musicGain.gain.value =
+                    Number($("musicVolume").value)/100;
+
+                musicSource.connect(musicGain);
+                musicGain.connect(audioDestination);
+            }
+
+            audioDestination.stream.getAudioTracks().forEach(track => {
+                outputStream.addTrack(track);
+            });
+        }
+
+        const mimeTypes = [
+            "video/webm;codecs=vp9,opus",
+            "video/webm;codecs=vp8,opus",
+            "video/webm"
+        ];
+
+        const mimeType = mimeTypes.find(type =>
+            MediaRecorder.isTypeSupported(type)
+        );
+
+        if (!mimeType) {
+            throw new Error("Format ekspor WebM tidak didukung browser.");
+        }
+
+        const recorder = new MediaRecorder(outputStream,{
+            mimeType,
+            videoBitsPerSecond:2500000
+        });
+
+        const chunks = [];
+
+        const finished = new Promise((resolve,reject) => {
+            recorder.ondataavailable = event => {
+                if (event.data && event.data.size) chunks.push(event.data);
+            };
+
+            recorder.onerror = () => reject(
+                new Error("Terjadi kesalahan saat merekam hasil edit.")
+            );
+
+            recorder.onstop = () => {
+                resolve(new Blob(chunks,{type:mimeType}));
+            };
+        });
+
+        videoPreview.pause();
+        videoPreview.muted = true;
+        videoPreview.currentTime = start;
+
+        await new Promise((resolve,reject) => {
+            if (Math.abs(videoPreview.currentTime-start) < 0.05) {
+                resolve();
+                return;
+            }
+
+            videoPreview.addEventListener("seeked",resolve,{once:true});
+            videoPreview.addEventListener("error",reject,{once:true});
+        });
+
+        drawEditedFrame(ctx,canvas);
+
+        if (musicElement) {
+            musicElement.currentTime = 0;
+        }
+
+        recorder.start(250);
+
+        if (musicElement) {
+            musicElement.play().catch(() => {});
+        }
+
+        await videoPreview.play();
+
+        showEditStatus("Sedang merender video hasil edit...");
+
+        let animationId;
+
+        function renderLoop() {
+            drawEditedFrame(ctx,canvas);
+
+            if (
+                videoPreview.currentTime >= end ||
+                videoPreview.ended
+            ) {
+                videoPreview.pause();
+
+                if (recorder.state !== "inactive") {
+                    recorder.stop();
+                }
+
+                cancelAnimationFrame(animationId);
+
+                return;
+            }
+
+            animationId = requestAnimationFrame(renderLoop);
+        }
+
+        animationId = requestAnimationFrame(renderLoop);
+
+        const blob = await finished;
+
+        if (musicElement) musicElement.pause();
+
+        videoPreview.muted = false;
+        videoPreview.currentTime = start;
+
+        if (!blob || blob.size < 1000) {
+            throw new Error("Hasil ekspor video kosong atau terlalu kecil.");
+        }
+
+        return new File(
+            [blob],
+            "reaksi-edit-" + Date.now() + ".webm",
+            {type:"video/webm"}
+        );
+
+    } finally {
+        videoPreview.pause();
+        videoPreview.muted = false;
+
+        if (audioContext) {
+            try { await audioContext.close(); } catch(e) {}
+        }
+
+        if (musicElement) {
+            musicElement.pause();
+            musicElement.removeAttribute("src");
+        }
+
+        if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl);
+
+        canvasStream.getTracks().forEach(track => track.stop());
+    }
+}
+
+// =====================================
+// TOMBOL EKSPOR
+// =====================================
+
+$("exportButton").addEventListener("click",async function() {
+    if (!selectedFile || exporting || posting) return;
+
+    exporting = true;
+    checkForm();
+
+    $("exportButton").disabled = true;
+    $("exportButton").textContent = "Memproses...";
+
+    try {
+        editedFile = await exportEditedVideo();
+
+        showEditStatus(
+            "Ekspor selesai. Ukuran hasil: " +
+            (editedFile.size/1024/1024).toFixed(2) +
+            " MB. Hasil ini akan diunggah saat kamu menekan Posting."
+        );
+
+        showStatus("Video hasil edit siap diposting.","success");
+
+    } catch(error) {
+        console.error(error);
+        editedFile = null;
+        showEditStatus("Ekspor gagal: " + error.message);
+    } finally {
+        exporting = false;
+        $("exportButton").disabled = false;
+        $("exportButton").textContent = "Ekspor hasil edit";
+        checkForm();
+    }
+});
 
 // =====================================
 // UPLOAD CLOUDINARY
 // =====================================
 
 function uploadToCloudinary(file) {
-
-    return new Promise(function(resolve, reject) {
-
+    return new Promise((resolve,reject) => {
         const xhr = new XMLHttpRequest();
-
         const formData = new FormData();
 
-        formData.append("file", file);
+        formData.append("file",file);
+        formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+        formData.append("folder","reaksi/videos");
 
-        formData.append(
-            "upload_preset",
-            CLOUDINARY_UPLOAD_PRESET
-        );
+        xhr.open("POST",CLOUDINARY_URL);
 
-        formData.append(
-            "folder",
-            "reaksi/videos"
-        );
-
-        xhr.open("POST", CLOUDINARY_URL);
-
-        xhr.upload.addEventListener("progress", function(event) {
-
+        xhr.upload.addEventListener("progress",event => {
             if (event.lengthComputable) {
-
-                const percent = Math.round(
-                    event.loaded / event.total * 100
-                );
-
+                const percent = Math.round(event.loaded/event.total*100);
                 progressBar.style.width = percent + "%";
-
-                progressText.textContent =
-                    "Mengunggah video: " + percent + "%";
-
+                progressText.textContent = "Mengunggah video: " + percent + "%";
             }
-
         });
 
         xhr.onload = function() {
-
             let result;
 
             try {
                 result = JSON.parse(xhr.responseText);
-            } catch (error) {
+            } catch(error) {
                 reject(new Error("Respons Cloudinary tidak valid."));
                 return;
             }
 
-            if (
-                xhr.status >= 200 &&
-                xhr.status < 300 &&
-                result.secure_url
-            ) {
-
+            if (xhr.status >= 200 && xhr.status < 300 && result.secure_url) {
                 resolve(result);
-
             } else {
-
-                reject(
-                    new Error(
-                        result.error?.message ||
-                        "Cloudinary gagal mengunggah video."
-                    )
-                );
-
+                reject(new Error(
+                    result.error?.message || "Cloudinary gagal mengunggah video."
+                ));
             }
-
         };
 
-        xhr.onerror = function() {
-            reject(new Error("Koneksi upload terputus."));
-        };
-
-        xhr.onabort = function() {
-            reject(new Error("Upload dibatalkan."));
-        };
+        xhr.onerror = () => reject(new Error("Koneksi upload terputus."));
+        xhr.onabort = () => reject(new Error("Upload dibatalkan."));
 
         xhr.send(formData);
-
     });
-
 }
 
-
 // =====================================
-// POSTING VIDEO
+// POSTING
 // =====================================
 
-postForm.addEventListener("submit", async function(event) {
-
+postForm.addEventListener("submit",async function(event) {
     event.preventDefault();
 
-    if (posting) return;
+    if (posting || exporting) return;
 
     if (!currentUser) {
-
-        showStatus(
-            "Masuk ke akun REAKSI terlebih dahulu.",
-            "error"
-        );
-
+        showStatus("Masuk ke akun REAKSI terlebih dahulu.","error");
         return;
     }
 
     if (!selectedFile) {
-
-        showStatus("Pilih video terlebih dahulu.", "error");
-
+        showStatus("Pilih video terlebih dahulu.","error");
         return;
     }
 
-    const title = videoTitle.value.trim();
-    const description = videoDescription.value.trim();
-    const hashtags = videoHashtags.value.trim();
+    const title = $("videoTitle").value.trim();
+    const description = $("videoDescription").value.trim();
+    const hashtags = $("videoHashtags").value.trim();
 
     if (!title || !description) {
-
-        showStatus(
-            "Judul dan deskripsi wajib diisi.",
-            "error"
-        );
-
+        showStatus("Judul dan deskripsi wajib diisi.","error");
         return;
     }
 
@@ -1101,64 +1595,47 @@ postForm.addEventListener("submit", async function(event) {
     checkForm();
 
     postButton.textContent = "Mengunggah...";
-
     progressContainer.style.display = "block";
     progressBar.style.width = "0%";
 
-    showStatus(
-        "Sedang mengunggah video ke REAKSI...",
-        "info"
-    );
-
     try {
+        // Jika hasil edit sudah diekspor, unggah hasil edit.
+        // Jika belum, unggah video asli.
+        const fileToUpload = editedFile || selectedFile;
+
+        showStatus(
+            editedFile
+                ? "Mengunggah video hasil edit..."
+                : "Mengunggah video asli...",
+            "info"
+        );
 
         const videoRef = db.collection("videos").doc();
 
-        // 1. CLOUDINARY
-
         const cloudinaryResult =
-            await uploadToCloudinary(selectedFile);
+            await uploadToCloudinary(fileToUpload);
 
         const videoUrl = cloudinaryResult.secure_url;
 
         progressBar.style.width = "100%";
-
-        progressText.textContent =
-            "Video berhasil diunggah. Menyimpan postingan...";
-
-        // 2. FIRESTORE
+        progressText.textContent = "Menyimpan postingan...";
 
         const postData = {
-
-            uid: currentUser.uid,
-
-            username: getUsername(currentUser),
-
-            title: title,
-
-            caption: description,
-
-            description: description,
-
-            hashtags: hashtags,
-
-            videoUrl: videoUrl,
-
-            visibility: "public",
-
-            status: "published",
-
-            createdAt:
-                firebase.firestore.FieldValue.serverTimestamp()
-
+            uid:currentUser.uid,
+            username:getUsername(currentUser),
+            title:title,
+            caption:description,
+            description:description,
+            hashtags:hashtags,
+            videoUrl:videoUrl,
+            visibility:"public",
+            status:"published",
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()
         };
 
         await videoRef.set(postData);
 
-        // 3. SUKSES
-
-        progressText.textContent =
-            "Video berhasil dipublikasikan.";
+        progressText.textContent = "Video berhasil dipublikasikan.";
 
         showStatus(
             "Berhasil! Video kamu sudah dipublikasikan di REAKSI.",
@@ -1168,78 +1645,47 @@ postForm.addEventListener("submit", async function(event) {
         postButton.textContent = "Berhasil diposting";
         postButton.disabled = true;
 
-        setTimeout(function() {
-
+        setTimeout(() => {
             window.location.href = "profile.html";
+        },1800);
 
-        }, 1800);
+    } catch(error) {
+        console.error("Kesalahan posting:",error);
 
-    } catch (error) {
-
-        console.error("Kesalahan posting:", error);
-
-        showStatus(
-            "Posting gagal: " + error.message,
-            "error"
-        );
+        showStatus("Posting gagal: " + error.message,"error");
 
         posting = false;
-
         postButton.textContent = "Posting";
-
         checkForm();
-
     }
-
 });
 
-
 // =====================================
-// STATUS LOGIN
+// LOGIN
 // =====================================
 
 auth.onAuthStateChanged(function(user) {
-
     currentUser = user;
 
     if (user) {
-
         loginWarning.style.display = "none";
-
-        console.log(
-            "Pengguna siap posting:",
-            user.uid,
-            getUsername(user)
-        );
-
+        console.log("Pengguna siap posting:",user.uid,getUsername(user));
     } else {
-
         loginWarning.style.display = "block";
-
-        showStatus(
-            "Silakan masuk sebelum memublikasikan video.",
-            "error"
-        );
-
+        showStatus("Silakan masuk sebelum memublikasikan video.","error");
     }
 
     checkForm();
-
 });
 
-
 // =====================================
-// BERSIHKAN PREVIEW
+// BERSIHKAN FILE
 // =====================================
 
-window.addEventListener("beforeunload", function() {
-
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-    }
-
+window.addEventListener("beforeunload",function() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
 });
-
 </script>
 
 </body>
