@@ -112,6 +112,7 @@
     color: white;
     font-size: 12px;
     text-shadow: 0 1px 4px black;
+    pointer-events: none;
 }
 
 .profile-message {
@@ -158,7 +159,6 @@
 
     <!-- STATISTIK -->
     <div class="profile-stats">
-
         <div>
             <b id="followingCount">0</b>
             <p>Following</p>
@@ -173,7 +173,6 @@
             <b id="likesCount">0</b>
             <p>Likes</p>
         </div>
-
     </div>
 
     <!-- TOMBOL PROFIL -->
@@ -187,7 +186,6 @@
 
     <!-- GALERI VIDEO -->
     <section class="profile-section">
-
         <h3>Video</h3>
 
         <div class="video-grid" id="profileVideos"></div>
@@ -195,7 +193,6 @@
         <p id="videoEmpty" class="profile-message" style="display:none">
             Belum ada video yang diunggah.
         </p>
-
     </section>
 
 </main>
@@ -248,6 +245,7 @@ if (!firebase.apps.length) {
 const db = firebase.firestore();
 const auth = firebase.auth();
 
+// ELEMENT HTML
 const profileUsername = document.getElementById("profileUsername");
 const profileBio = document.getElementById("profileBio");
 const profileAvatar = document.getElementById("profileAvatar");
@@ -257,30 +255,56 @@ const videoEmpty = document.getElementById("videoEmpty");
 const likesCount = document.getElementById("likesCount");
 const profileButtons = document.getElementById("profileButtons");
 
-// Mengambil inisial nama
+// MENGAMBIL INISIAL NAMA
 function getInitials(name) {
-    const words = name.trim().split(/\s+/);
+    const words = String(name || "RY").trim().split(/\s+/);
 
     if (words.length > 1) {
         return (words[0][0] + words[1][0]).toUpperCase();
     }
 
-    return name.substring(0, 2).toUpperCase();
+    return words[0].substring(0, 2).toUpperCase();
 }
 
-// Membuat galeri video
+// FORMAT NAMA PENGGUNA
+function formatUsername(name) {
+    return String(name || "pengguna")
+        .trim()
+        .replace(/^@+/, "")
+        .toLowerCase();
+}
+
+// MENGUBAH WAKTU MENJADI ANGKA
+function getVideoTime(data) {
+    if (data.createdAt && typeof data.createdAt.toMillis === "function") {
+        return data.createdAt.toMillis();
+    }
+
+    if (data.createdAt instanceof Date) {
+        return data.createdAt.getTime();
+    }
+
+    if (typeof data.createdAt === "number") {
+        return data.createdAt;
+    }
+
+    return 0;
+}
+
+// MENAMPILKAN GALERI VIDEO
 function displayVideos(videos) {
 
     profileVideos.innerHTML = "";
-
-    if (videos.length === 0) {
-        videoEmpty.style.display = "block";
-        return;
-    }
-
     videoEmpty.style.display = "none";
 
     let totalLikes = 0;
+
+    if (videos.length === 0) {
+        videoEmpty.textContent = "Belum ada video yang dipublikasikan.";
+        videoEmpty.style.display = "block";
+        likesCount.textContent = "0";
+        return;
+    }
 
     videos.forEach(function(data) {
 
@@ -297,6 +321,10 @@ function displayVideos(videos) {
         video.playsInline = true;
         video.controls = true;
 
+        video.onerror = function() {
+            console.error("Video tidak dapat diputar:", data.videoUrl);
+        };
+
         const views = document.createElement("div");
         views.className = "video-views";
         views.textContent = "▶ Video";
@@ -311,8 +339,12 @@ function displayVideos(videos) {
     likesCount.textContent = totalLikes;
 }
 
-// Mengambil video milik pengguna
+// MENGAMBIL VIDEO DARI FIRESTORE
 async function loadUserVideos(user) {
+
+    profileVideos.innerHTML = "";
+    videoEmpty.style.display = "none";
+    profileStatus.textContent = "Memuat video...";
 
     try {
 
@@ -320,7 +352,9 @@ async function loadUserVideos(user) {
 
         if (user) {
 
-            // Pengguna login: ambil video berdasarkan UID akun
+            // VIDEO MILIK AKUN YANG SEDANG LOGIN
+            console.log("Memuat video untuk UID:", user.uid);
+
             snapshot = await db
                 .collection("videos")
                 .where("uid", "==", user.uid)
@@ -328,7 +362,7 @@ async function loadUserVideos(user) {
 
         } else {
 
-            // Pengunjung belum login: tampilkan profil Roman Yosi
+            // VIDEO PUBLIK ROMAN YOSI
             snapshot = await db
                 .collection("videos")
                 .where("username", "==", "romanyosi")
@@ -337,68 +371,87 @@ async function loadUserVideos(user) {
 
         }
 
+        console.log("Jumlah dokumen ditemukan:", snapshot.size);
+
         const videos = [];
 
         snapshot.forEach(function(doc) {
 
             const data = doc.data();
 
-            if (
-                data.status === "published" &&
-                typeof data.videoUrl === "string" &&
-                data.videoUrl.startsWith("https://")
-            ) {
+            console.log("Dokumen video:", doc.id, data);
 
-                videos.push(data);
+            const isPublished = data.status === "published";
+
+            const hasValidUrl =
+                typeof data.videoUrl === "string" &&
+                data.videoUrl.startsWith("https://");
+
+            if (isPublished && hasValidUrl) {
+
+                videos.push({
+                    ...data,
+                    documentId: doc.id
+                });
 
             }
 
         });
 
-        // Video terbaru ditampilkan terlebih dahulu
+        // VIDEO TERBARU DI PALING ATAS
         videos.sort(function(a, b) {
-
-            const timeA = a.createdAt && a.createdAt.toMillis
-                ? a.createdAt.toMillis()
-                : 0;
-
-            const timeB = b.createdAt && b.createdAt.toMillis
-                ? b.createdAt.toMillis()
-                : 0;
-
-            return timeB - timeA;
-
+            return getVideoTime(b) - getVideoTime(a);
         });
 
+        // TAMPILKAN VIDEO
         displayVideos(videos);
 
         profileStatus.textContent =
             videos.length + " video dipublikasikan";
+
+        // PETUNJUK JIKA VIDEO BELUM DITEMUKAN
+        if (user && videos.length === 0) {
+
+            videoEmpty.textContent =
+                "Belum ada video publik di akun ini. Periksa UID dan status video di Firestore.";
+
+            videoEmpty.style.display = "block";
+
+        }
 
     } catch (error) {
 
         console.error("Gagal memuat video profil:", error);
 
         profileStatus.textContent =
-            "Video profil belum dapat dimuat. Periksa pengaturan Firestore.";
+            "Gagal memuat video. Periksa koneksi dan aturan Firestore.";
+
+        videoEmpty.textContent =
+            "Video belum dapat ditampilkan. Silakan muat ulang halaman.";
+
+        videoEmpty.style.display = "block";
 
     }
 
 }
 
-// Memeriksa akun yang sedang login
+// MEMERIKSA AKUN LOGIN
 auth.onAuthStateChanged(function(user) {
 
     if (user) {
 
+        // NAMA AKUN LOGIN
         const name = user.displayName ||
             (user.email ? user.email.split("@")[0] : "pengguna");
 
-        profileUsername.textContent = "@" + name;
+        const username = formatUsername(name);
+
+        profileUsername.textContent = "@" + username;
         profileAvatar.textContent = getInitials(name);
 
         profileBio.textContent = name + " · Kreator video";
 
+        // TOMBOL UPLOAD
         profileButtons.innerHTML = "";
 
         const uploadLink = document.createElement("a");
@@ -407,10 +460,12 @@ auth.onAuthStateChanged(function(user) {
 
         profileButtons.appendChild(uploadLink);
 
+        // MUAT VIDEO BERDASARKAN UID
         loadUserVideos(user);
 
     } else {
 
+        // PROFIL PUBLIK ROMAN YOSI
         profileUsername.textContent = "@romanyosi";
         profileAvatar.textContent = "RY";
         profileBio.textContent = "Roman Yosi · Kreator video";
@@ -423,11 +478,13 @@ auth.onAuthStateChanged(function(user) {
 
         profileButtons.appendChild(loginLink);
 
+        // MUAT VIDEO PUBLIK
         loadUserVideos(null);
 
     }
 
 });
+
 </script>
 
 </body>
