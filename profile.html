@@ -2,35 +2,433 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Profil kreator video di REAKSI.">
 <title>Profil - REAKSI</title>
+
 <link rel="stylesheet" href="css/style.css">
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<style>
+.profile-container {
+    padding: 90px 20px 100px;
+    text-align: center;
+    color: white;
+}
+
+.profile-avatar {
+    margin: auto;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.profile-name {
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.profile-bio {
+    margin: 12px;
+    color: #aaa;
+}
+
+.profile-stats {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    margin: 25px 0;
+}
+
+.profile-stats b {
+    font-size: 20px;
+}
+
+.profile-stats p {
+    margin-top: 5px;
+    color: #aaa;
+    font-size: 13px;
+}
+
+.profile-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.profile-buttons a {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background: #292929;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.profile-section {
+    margin-top: 35px;
+    text-align: left;
+}
+
+.profile-section h3 {
+    margin-bottom: 15px;
+    color: white;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.profile-video {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: #181818;
+    overflow: hidden;
+}
+
+.profile-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.video-views {
+    position: absolute;
+    left: 7px;
+    bottom: 7px;
+    color: white;
+    font-size: 12px;
+    text-shadow: 0 1px 4px black;
+}
+
+.profile-message {
+    color: #aaa;
+    text-align: center;
+    padding: 30px 10px;
+    font-size: 14px;
+}
+
+.profile-login {
+    color: white;
+    text-decoration: underline;
+}
+
+@media (max-width: 380px) {
+    .profile-stats {
+        gap: 22px;
+    }
+}
+</style>
 </head>
+
 <body>
+
+<!-- HEADER -->
 <header class="topbar">
-<a href="index.html" class="logo">REAKSI<span>.</span></a>
+    <a href="index.html" class="logo">REAKSI<span>.</span></a>
 </header>
 
-<main style="padding:90px 20px;text-align:center">
-<div class="avatar" style="margin:auto;width:85px;height:85px;font-size:25px">RY</div>
-<h2 style="margin-top:15px">@romanyosi</h2>
-<p style="margin:12px;color:#aaa">Roman Yosi · Kreator video</p>
+<!-- PROFIL -->
+<main class="profile-container">
 
-<div style="display:flex;justify-content:center;gap:35px;margin:25px">
-<div><b>0</b><p>Following</p></div>
-<div><b>0</b><p>Followers</p></div>
-<div><b>0</b><p>Likes</p></div>
-</div>
+    <div class="profile-avatar avatar" id="profileAvatar">
+        RY
+    </div>
 
-<p>Selamat datang di profil Roman Yosi di REAKSI.</p>
+    <h2 class="profile-name" id="profileUsername">
+        @romanyosi
+    </h2>
+
+    <p class="profile-bio" id="profileBio">
+        Roman Yosi · Kreator video
+    </p>
+
+    <!-- STATISTIK -->
+    <div class="profile-stats">
+
+        <div>
+            <b id="followingCount">0</b>
+            <p>Following</p>
+        </div>
+
+        <div>
+            <b id="followersCount">0</b>
+            <p>Followers</p>
+        </div>
+
+        <div>
+            <b id="likesCount">0</b>
+            <p>Likes</p>
+        </div>
+
+    </div>
+
+    <!-- TOMBOL PROFIL -->
+    <div class="profile-buttons" id="profileButtons">
+        <a href="upload.html">＋ Upload Video</a>
+    </div>
+
+    <p id="profileStatus" class="profile-message">
+        Memuat profil...
+    </p>
+
+    <!-- GALERI VIDEO -->
+    <section class="profile-section">
+
+        <h3>Video</h3>
+
+        <div class="video-grid" id="profileVideos"></div>
+
+        <p id="videoEmpty" class="profile-message" style="display:none">
+            Belum ada video yang diunggah.
+        </p>
+
+    </section>
+
 </main>
 
+<!-- NAVIGASI BAWAH -->
 <nav class="bottom-nav">
-<a href="index.html"><span>⌂</span><small>Beranda</small></a>
-<a href="search.html"><span>⌕</span><small>Temukan</small></a>
-<a href="upload.html"><span>＋</span><small>Upload</small></a>
-<a href="messages.html"><span>✉</span><small>Pesan</small></a>
-<a href="profile.html" class="selected"><span>♙</span><small>Profil</small></a>
+
+    <a href="index.html">
+        <span>⌂</span>
+        <small>Beranda</small>
+    </a>
+
+    <a href="search.html">
+        <span>⌕</span>
+        <small>Temukan</small>
+    </a>
+
+    <a href="upload.html" class="upload-button">
+        <span>＋</span>
+    </a>
+
+    <a href="messages.html">
+        <span>✉</span>
+        <small>Pesan</small>
+    </a>
+
+    <a href="profile.html" class="selected">
+        <span>♙</span>
+        <small>Profil</small>
+    </a>
+
 </nav>
+
+<!-- FIREBASE -->
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+    authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
+    projectId: "project-64e53280-0320-4925-817",
+    storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
+    messagingSenderId: "96614795621",
+    appId: "1:96614795621:web:12bbaf951f33951675798c",
+    measurementId: "G-MC8FJDJ7V6"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const profileUsername = document.getElementById("profileUsername");
+const profileBio = document.getElementById("profileBio");
+const profileAvatar = document.getElementById("profileAvatar");
+const profileStatus = document.getElementById("profileStatus");
+const profileVideos = document.getElementById("profileVideos");
+const videoEmpty = document.getElementById("videoEmpty");
+const likesCount = document.getElementById("likesCount");
+const profileButtons = document.getElementById("profileButtons");
+
+// Mengambil inisial nama
+function getInitials(name) {
+    const words = name.trim().split(/\s+/);
+
+    if (words.length > 1) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    return name.substring(0, 2).toUpperCase();
+}
+
+// Membuat galeri video
+function displayVideos(videos) {
+
+    profileVideos.innerHTML = "";
+
+    if (videos.length === 0) {
+        videoEmpty.style.display = "block";
+        return;
+    }
+
+    videoEmpty.style.display = "none";
+
+    let totalLikes = 0;
+
+    videos.forEach(function(data) {
+
+        totalLikes += Number(data.likes) || 0;
+
+        const card = document.createElement("div");
+        card.className = "profile-video";
+
+        const video = document.createElement("video");
+
+        video.src = data.videoUrl;
+        video.preload = "metadata";
+        video.muted = true;
+        video.playsInline = true;
+        video.controls = true;
+
+        const views = document.createElement("div");
+        views.className = "video-views";
+        views.textContent = "▶ Video";
+
+        card.appendChild(video);
+        card.appendChild(views);
+
+        profileVideos.appendChild(card);
+
+    });
+
+    likesCount.textContent = totalLikes;
+}
+
+// Mengambil video milik pengguna
+async function loadUserVideos(user) {
+
+    try {
+
+        let snapshot;
+
+        if (user) {
+
+            // Pengguna login: ambil video berdasarkan UID akun
+            snapshot = await db
+                .collection("videos")
+                .where("uid", "==", user.uid)
+                .get();
+
+        } else {
+
+            // Pengunjung belum login: tampilkan profil Roman Yosi
+            snapshot = await db
+                .collection("videos")
+                .where("username", "==", "romanyosi")
+                .where("status", "==", "published")
+                .get();
+
+        }
+
+        const videos = [];
+
+        snapshot.forEach(function(doc) {
+
+            const data = doc.data();
+
+            if (
+                data.status === "published" &&
+                typeof data.videoUrl === "string" &&
+                data.videoUrl.startsWith("https://")
+            ) {
+
+                videos.push(data);
+
+            }
+
+        });
+
+        // Video terbaru ditampilkan terlebih dahulu
+        videos.sort(function(a, b) {
+
+            const timeA = a.createdAt && a.createdAt.toMillis
+                ? a.createdAt.toMillis()
+                : 0;
+
+            const timeB = b.createdAt && b.createdAt.toMillis
+                ? b.createdAt.toMillis()
+                : 0;
+
+            return timeB - timeA;
+
+        });
+
+        displayVideos(videos);
+
+        profileStatus.textContent =
+            videos.length + " video dipublikasikan";
+
+    } catch (error) {
+
+        console.error("Gagal memuat video profil:", error);
+
+        profileStatus.textContent =
+            "Video profil belum dapat dimuat. Periksa pengaturan Firestore.";
+
+    }
+
+}
+
+// Memeriksa akun yang sedang login
+auth.onAuthStateChanged(function(user) {
+
+    if (user) {
+
+        const name = user.displayName ||
+            (user.email ? user.email.split("@")[0] : "pengguna");
+
+        profileUsername.textContent = "@" + name;
+        profileAvatar.textContent = getInitials(name);
+
+        profileBio.textContent = name + " · Kreator video";
+
+        profileButtons.innerHTML = "";
+
+        const uploadLink = document.createElement("a");
+        uploadLink.href = "upload.html";
+        uploadLink.textContent = "＋ Upload Video";
+
+        profileButtons.appendChild(uploadLink);
+
+        loadUserVideos(user);
+
+    } else {
+
+        profileUsername.textContent = "@romanyosi";
+        profileAvatar.textContent = "RY";
+        profileBio.textContent = "Roman Yosi · Kreator video";
+
+        profileButtons.innerHTML = "";
+
+        const loginLink = document.createElement("a");
+        loginLink.href = "login.html";
+        loginLink.textContent = "Masuk";
+
+        profileButtons.appendChild(loginLink);
+
+        loadUserVideos(null);
+
+    }
+
+});
+</script>
+
 </body>
 </html>
