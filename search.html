@@ -2,20 +2,96 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Temukan kreator dan video di REAKSI.">
 <title>Temukan - REAKSI</title>
+
 <link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#080808;color:#fff;margin:0;font-family:Arial,sans-serif}
+.topbar{
+ position:fixed;top:0;left:0;right:0;height:60px;
+ background:#080808;border-bottom:1px solid #222;
+ display:flex;align-items:center;padding:0 18px;z-index:10
+}
+.logo{font-size:23px;font-weight:bold;color:white;text-decoration:none}
+.logo span{color:#d6ad55}
+main{padding:85px 16px 100px;max-width:700px;margin:auto}
+h2{margin:0 0 18px}
+.search-box{
+ width:100%;padding:15px 16px;border:1px solid #333;
+ border-radius:12px;background:#202020;color:white;
+ font-size:16px;outline:none
+}
+.search-box:focus{border-color:#d6ad55}
+.tabs{display:flex;gap:22px;margin:22px 0;border-bottom:1px solid #292929}
+.tab{
+ padding:10px 2px;background:none;border:0;color:#999;
+ font-size:14px;cursor:pointer
+}
+.tab.active{color:#d6ad55;border-bottom:2px solid #d6ad55}
+.section-title{font-size:15px;color:#aaa;margin:22px 0 12px}
+.result{padding:13px 0;border-bottom:1px solid #222}
+.user-result{display:flex;align-items:center;gap:12px}
+.avatar{
+ width:48px;height:48px;border-radius:50%;background:#292929;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;flex-shrink:0;font-size:20px
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{min-width:0;flex:1}
+.username{font-weight:bold;font-size:15px}
+.bio{font-size:13px;color:#999;margin-top:5px;overflow-wrap:anywhere}
+.video-result video{width:100%;max-height:360px;background:#000;border-radius:10px}
+.video-title{font-weight:bold;margin:10px 0 5px}
+.video-meta{font-size:12px;color:#999}
+.empty,.loading,.error{padding:25px 10px;text-align:center;color:#999}
+.error{color:#ff8585}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;height:62px;
+ background:#101010;border-top:1px solid #292929;
+ display:flex;justify-content:space-around;align-items:center;z-index:10
+}
+.bottom-nav a{
+ color:#999;text-decoration:none;display:flex;
+ flex-direction:column;align-items:center;gap:3px;font-size:20px
+}
+.bottom-nav small{font-size:10px}
+.bottom-nav .selected{color:#d6ad55}
+</style>
 </head>
+
 <body>
+
 <header class="topbar">
 <a href="index.html" class="logo">REAKSI<span>.</span></a>
 </header>
-<main style="padding:90px 20px">
+
+<main>
 <h2>Temukan</h2>
-<input type="search" placeholder="Cari video atau kreator..."
-style="width:100%;padding:15px;margin-top:20px;background:#222;border:0;color:white;border-radius:8px">
-<p style="margin-top:25px;color:#aaa">Temukan video dan kreator favoritmu.</p>
+
+<input
+ id="searchInput"
+ class="search-box"
+ type="search"
+ placeholder="Cari nama pengguna, video, atau #hashtag..."
+ autocomplete="off"
+>
+
+<div class="tabs">
+<button class="tab active" data-tab="all">Semua</button>
+<button class="tab" data-tab="users">Kreator</button>
+<button class="tab" data-tab="videos">Video</button>
+</div>
+
+<div id="results">
+<div class="loading">Memuat kreator dan video...</div>
+</div>
 </main>
+
 <nav class="bottom-nav">
 <a href="index.html"><span>⌂</span><small>Beranda</small></a>
 <a href="search.html" class="selected"><span>⌕</span><small>Temukan</small></a>
@@ -23,5 +99,196 @@ style="width:100%;padding:15px;margin-top:20px;background:#222;border:0;color:wh
 <a href="messages.html"><span>✉</span><small>Pesan</small></a>
 <a href="profile.html"><span>♙</span><small>Profil</small></a>
 </nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vFQ",
+ authDomain: "project-64e53280-0320-4925-817.firebaseapp.com",
+ projectId: "project-64e53280-0320-4925-817",
+ storageBucket: "project-64e53280-0320-4925-817.firebasestorage.app",
+ messagingSenderId: "96614795621",
+ appId: "1:96614795621:web:12bbaf951f33951675798c",
+ measurementId: "G-MC8FJDJ7V6"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const input = document.getElementById("searchInput");
+const results = document.getElementById("results");
+
+let users = [];
+let videos = [];
+let activeTab = "all";
+
+function normalize(value){
+ return String(value || "")
+  .toLowerCase()
+  .replace(/^@/,"")
+  .trim();
+}
+
+function safe(value){
+ return String(value || "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+function getUsername(data){
+ return data.username || data.displayName || data.name || "Pengguna REAKSI";
+}
+
+function getAvatar(data){
+ return data.photoURL || data.photoUrl || data.avatar || data.profileImage || "";
+}
+
+function renderUsers(list){
+ if(!list.length){
+  return '<div class="empty">Kreator tidak ditemukan.</div>';
+ }
+
+ return list.map(user=>{
+  const data=user.data;
+  const username=getUsername(data);
+  const avatar=getAvatar(data);
+
+  return `
+   <div class="result user-result">
+    <div class="avatar">
+     ${avatar
+      ? `<img src="${safe(avatar)}" alt="Foto profil" onerror="this.style.display='none'">`
+      : "♙"}
+    </div>
+    <div class="user-info">
+     <div class="username">@${safe(username)}</div>
+     <div class="bio">${safe(data.bio || data.description || "Kreator REAKSI")}</div>
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+function renderVideos(list){
+ if(!list.length){
+  return '<div class="empty">Video tidak ditemukan.</div>';
+ }
+
+ return list.map(video=>{
+  const data=video.data;
+
+  return `
+   <div class="result video-result">
+    <video controls playsinline preload="metadata"
+     src="${safe(data.videoUrl || "")}"></video>
+    <div class="video-title">${safe(data.title || data.caption || "Video REAKSI")}</div>
+    <div class="bio">${safe(data.description || data.caption || "")}</div>
+    <div class="video-meta">
+     @${safe(data.username || "Pengguna REAKSI")}
+     ${data.hashtags ? " · " + safe(data.hashtags) : ""}
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+function render(){
+ const q=normalize(input.value);
+
+ const matchingUsers=users.filter(user=>{
+  const d=user.data;
+  const searchable=[
+   d.username,d.displayName,d.name,d.bio,d.description
+  ].join(" ");
+
+  return !q || normalize(searchable).includes(q);
+ });
+
+ const matchingVideos=videos.filter(video=>{
+  const d=video.data;
+  const searchable=[
+   d.title,d.caption,d.description,d.hashtags,d.username
+  ].join(" ");
+
+  return !q || normalize(searchable).includes(q);
+ });
+
+ let html="";
+
+ if(activeTab==="all" || activeTab==="users"){
+  html+=`<div class="section-title">Kreator (${matchingUsers.length})</div>`;
+  html+=renderUsers(matchingUsers);
+ }
+
+ if(activeTab==="all" || activeTab==="videos"){
+  html+=`<div class="section-title">Video (${matchingVideos.length})</div>`;
+  html+=renderVideos(matchingVideos);
+ }
+
+ results.innerHTML=html;
+}
+
+async function loadData(){
+ results.innerHTML='<div class="loading">Memuat data...</div>';
+
+ const errors=[];
+
+ try{
+  const snapshot=await db.collection("users").limit(200).get();
+
+  users=snapshot.docs.map(doc=>({
+   id:doc.id,
+   data:doc.data()
+  }));
+ }catch(error){
+  console.error("Gagal membaca users:",error);
+  errors.push("Data kreator tidak dapat dibaca: "+error.message);
+ }
+
+ try{
+  const snapshot=await db.collection("videos")
+   .where("status","==","published")
+   .limit(100)
+   .get();
+
+  videos=snapshot.docs.map(doc=>({
+   id:doc.id,
+   data:doc.data()
+  }));
+ }catch(error){
+  console.error("Gagal membaca videos:",error);
+  errors.push("Data video tidak dapat dibaca: "+error.message);
+ }
+
+ if(errors.length){
+  results.innerHTML=
+   '<div class="error">'+errors.map(safe).join("<br><br>")+
+   '<br><br>Periksa aturan keamanan Firestore dan nama koleksi.</div>';
+  return;
+ }
+
+ render();
+}
+
+input.addEventListener("input",render);
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(tab=>tab.classList.remove("active"));
+  button.classList.add("active");
+  activeTab=button.dataset.tab;
+  render();
+ });
+});
+
+loadData();
+</script>
+
 </body>
 </html>
