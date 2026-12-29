@@ -24,6 +24,7 @@ overflow:hidden;background:#080808;color:#fff;
 font-family:Arial,sans-serif
 }
 a,button{-webkit-tap-highlight-color:transparent}
+
 .topbar{
 position:fixed;top:0;left:0;right:0;height:58px;
 z-index:100;background:rgba(8,8,8,.97);
@@ -37,6 +38,39 @@ padding:0 15px;border-bottom:1px solid #222
 .top-nav a.active{color:#d6ad55;font-weight:bold;border-bottom:2px solid #d6ad55}
 .top-nav a.story-nav{color:#d6ad55;font-weight:bold}
 .search-icon{color:white;font-size:25px;text-decoration:none;padding:5px}
+
+/* LOGIN DAN LOGOUT */
+.auth-control{
+display:flex;
+align-items:center;
+gap:7px;
+}
+.auth-control a,
+.auth-control button{
+border:0;
+border-radius:7px;
+padding:9px 12px;
+background:#d6ad55;
+color:#080808;
+font-size:12px;
+font-weight:bold;
+text-decoration:none;
+cursor:pointer;
+white-space:nowrap;
+}
+.auth-control button{
+background:#292929;
+color:white;
+}
+.auth-control .user-label{
+color:#d6ad55;
+font-size:11px;
+max-width:85px;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+.auth-control [hidden]{display:none!important}
 
 .video-feed{
 position:relative;height:calc(100dvh - 118px);
@@ -191,6 +225,8 @@ padding-right:max(15px,calc((100% - 700px)/2))
 .top-nav{gap:9px}
 .top-nav a{font-size:11px}
 .logo{font-size:19px}
+.auth-control .user-label{display:none}
+.auth-control a,.auth-control button{padding:8px;font-size:11px}
 }
 </style>
 </head>
@@ -199,11 +235,19 @@ padding-right:max(15px,calc((100% - 700px)/2))
 
 <header class="topbar">
 <a href="./index.html" class="logo">REAKSI<span>.</span></a>
+
 <nav class="top-nav">
 <a href="./index.html" class="active">Untuk Anda</a>
 <a href="./profile.html">Mengikuti</a>
 <a href="./story.html" class="story-nav">◉ Story</a>
 </nav>
+
+<div class="auth-control">
+<a href="./login.html" id="loginButton">Masuk / Daftar</a>
+<span class="user-label" id="userLabel" hidden></span>
+<button type="button" id="logoutButton" hidden>Keluar</button>
+</div>
+
 <a href="./search.html" class="search-icon" aria-label="Cari">⌕</a>
 </header>
 
@@ -251,6 +295,59 @@ const recordedViews=new Set();
 const pendingViews=new Set();
 const videoCards=new Map();
 let currentMenuVideo=null;
+
+// ========================================
+// LOGIN DAN LOGOUT
+// ========================================
+
+const loginButton=document.getElementById("loginButton");
+const logoutButton=document.getElementById("logoutButton");
+const userLabel=document.getElementById("userLabel");
+
+auth.onAuthStateChanged(function(user){
+
+if(user){
+loginButton.hidden=true;
+logoutButton.hidden=false;
+userLabel.hidden=false;
+userLabel.textContent=user.displayName||user.email||"Pengguna";
+}else{
+loginButton.hidden=false;
+logoutButton.hidden=true;
+userLabel.hidden=true;
+userLabel.textContent="";
+}
+
+// Perbarui menu kreator sesuai pemilik video
+document.querySelectorAll(".video-card").forEach(function(card){
+const ownerUid=card.dataset.ownerUid;
+const menu=card.querySelector(".creator-menu-button");
+if(menu){
+menu.hidden=!(user&&ownerUid&&user.uid===ownerUid);
+}
+});
+
+});
+
+// Tombol keluar
+logoutButton.addEventListener("click",async function(){
+
+const yakin=confirm("Apakah kamu ingin keluar dari akun REAKSI?");
+if(!yakin)return;
+
+logoutButton.disabled=true;
+
+try{
+await auth.signOut();
+alert("Kamu berhasil keluar dari REAKSI.");
+window.location.href="./index.html";
+}catch(error){
+console.error("Logout gagal:",error);
+alert("Gagal keluar. Silakan coba kembali.");
+logoutButton.disabled=false;
+}
+
+});
 
 // PENCATATAN VIEW
 async function recordVideoView(videoId,viewElement){
@@ -455,7 +552,6 @@ panel.appendChild(createElement("p","share-section-title","Pilihan lainnya"));
 
 const extraGrid=createElement("div","share-grid");
 
-// STORY AKTIF
 addShareOption(extraGrid,"Tambahkan ke Story","◉","",function(){
 closeSharePanel();
 window.location.href="story-upload.html";
@@ -1016,15 +1112,6 @@ if(videoObserver)videoObserver.observe(video);
 return card;
 }
 
-// MENU HANYA UNTUK PEMILIK VIDEO
-auth.onAuthStateChanged(function(user){
-document.querySelectorAll(".video-card").forEach(function(card){
-const ownerUid=card.dataset.ownerUid;
-const menu=card.querySelector(".creator-menu-button");
-if(menu)menu.hidden=!(user&&ownerUid&&user.uid===ownerUid);
-});
-});
-
 // FEED KOSONG
 function showEmptyFeed(){
 const empty=createElement("div","feed-message feed-empty");
@@ -1078,14 +1165,15 @@ videos.forEach(function(data){
 feed.appendChild(createVideoCard(data));
 });
 
+// Periksa status pemilik video setelah kartu dibuat
 const currentUser=auth.currentUser;
 
-if(currentUser){
 document.querySelectorAll(".video-card").forEach(function(card){
 const menu=card.querySelector(".creator-menu-button");
-if(menu)menu.hidden=card.dataset.ownerUid!==currentUser.uid;
-});
+if(menu){
+menu.hidden=!(currentUser&&card.dataset.ownerUid===currentUser.uid);
 }
+});
 
 console.log("Jumlah video berhasil dimuat:",videos.length);
 
