@@ -1,6 +1,7 @@
 /* =========================================
    REAKSI - MAIN STYLESHEET
-   Tampilan responsif HP, Tablet dan Desktop
+   Responsive HP, Tablet dan Desktop
+   Versi Penyempurnaan
 ========================================= */
 
 /* =====================================
@@ -16,6 +17,8 @@
 }
 
 :root {
+    color-scheme: dark;
+
     --reaksi-black: #080808;
     --reaksi-panel: #191919;
     --reaksi-panel-light: #252525;
@@ -26,11 +29,24 @@
     --reaksi-white: #fff;
     --reaksi-border: rgba(255,255,255,.09);
 
+    --reaksi-success: #20c878;
+    --reaksi-danger: #ff5268;
+
     --header-height: 58px;
     --bottom-height: 65px;
 
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 20px;
+
+    --shadow-soft: 0 4px 15px rgba(0,0,0,.25);
+    --shadow-strong: 0 8px 30px rgba(0,0,0,.45);
+
+    --transition-fast: .18s ease;
+    --transition-normal: .25s ease;
 }
 
 html {
@@ -38,21 +54,35 @@ html {
     background: var(--reaksi-black);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scrollbar-color: #444 #080808;
 }
 
 body {
     background: var(--reaksi-black);
     color: var(--reaksi-white);
     font-family: Arial, Helvetica, sans-serif;
+
     min-height: 100vh;
     min-height: 100dvh;
+
     overflow-x: hidden;
+
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 a {
     color: inherit;
     text-decoration: none;
+    touch-action: manipulation;
 }
 
 button,
@@ -68,10 +98,6 @@ button {
     touch-action: manipulation;
 }
 
-a {
-    touch-action: manipulation;
-}
-
 img,
 video {
     max-width: 100%;
@@ -79,6 +105,20 @@ video {
 
 img {
     display: block;
+}
+
+video {
+    background: #111;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+    background: var(--reaksi-red);
+    color: white;
 }
 
 /* =====================================
@@ -89,8 +129,10 @@ img {
     position: fixed;
     top: 0;
     left: 0;
+
     width: 100%;
     height: calc(var(--header-height) + var(--safe-top));
+
     padding: var(--safe-top) 18px 0;
 
     display: flex;
@@ -126,7 +168,7 @@ img {
 
 .top-nav a {
     color: var(--reaksi-muted);
-    transition: color .2s ease;
+    transition: color var(--transition-fast);
 }
 
 .top-nav a:hover,
@@ -139,6 +181,11 @@ img {
     font-size: 28px;
     cursor: pointer;
     line-height: 1;
+    transition: transform var(--transition-fast);
+}
+
+.search-icon:active {
+    transform: scale(.9);
 }
 
 /* =====================================
@@ -157,6 +204,7 @@ img {
 
     scroll-snap-type: y mandatory;
     overscroll-behavior-y: contain;
+
     -webkit-overflow-scrolling: touch;
 
     scrollbar-width: none;
@@ -195,6 +243,8 @@ img {
     object-position: center;
 
     background: #111;
+
+    z-index: 0;
 }
 
 /* Lapisan gelap bagian bawah video */
@@ -234,6 +284,8 @@ img {
 
     z-index: 2;
 
+    color: white;
+
     text-shadow: 0 1px 5px rgba(0,0,0,.9);
 
     pointer-events: none;
@@ -244,13 +296,17 @@ img {
     font-weight: bold;
     line-height: 1.4;
     margin-bottom: 10px;
+
+    overflow-wrap: anywhere;
 }
 
 .video-info p {
     font-size: 14px;
     line-height: 1.5;
     margin-bottom: 10px;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .video-info .music {
@@ -305,6 +361,10 @@ img {
 .video-actions button {
     min-width: 44px;
     min-height: 44px;
+
+    transition:
+        transform var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .video-actions button:active {
@@ -388,11 +448,12 @@ img {
 
     color: var(--reaksi-muted);
 
-    transition: color .2s ease;
+    transition: color var(--transition-fast);
 }
 
 .bottom-nav a:hover,
-.bottom-nav a.selected {
+.bottom-nav a.selected,
+.bottom-nav a.active {
     color: white;
 }
 
@@ -494,8 +555,8 @@ img {
 }
 
 .share-close {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
 
     border: none;
     border-radius: 50%;
@@ -504,6 +565,12 @@ img {
     color: white;
 
     font-size: 20px;
+
+    transition: background var(--transition-fast);
+}
+
+.share-close:hover {
+    background: #444;
 }
 
 .share-grid {
@@ -628,6 +695,10 @@ img {
     font-size: 22px;
 
     box-shadow: 0 2px 8px rgba(0,0,0,.35);
+
+    transition:
+        background var(--transition-fast),
+        transform var(--transition-fast);
 }
 
 .video-menu-button:hover {
@@ -649,7 +720,7 @@ img {
     padding: 11px 14px;
 
     background: #222;
-    color: #ff5268;
+    color: var(--reaksi-danger);
 
     border: 1px solid #444;
     border-radius: 7px;
@@ -677,6 +748,11 @@ img {
 /* =====================================
    9. CENTANG BIRU REAKSI
 ===================================== */
+
+/*
+   Badge ini menggunakan SVG dari HTML/JavaScript.
+   CSS mengatur ukuran dan posisi badge.
+*/
 
 .verified-badge {
     display: inline-flex;
@@ -749,6 +825,26 @@ img {
     gap: 2px;
 }
 
+/* Baris nama profil */
+
+.profile-name-line,
+.profile-username-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.profile-name-line {
+    margin: 8px 0;
+}
+
+.profile-name-line .profile-name {
+    margin: 0;
+}
+
 /* Nama kreator */
 
 .creator-name {
@@ -767,14 +863,95 @@ img {
     flex-wrap: wrap;
 }
 
+/* Badge di samping nama */
+
+.profile-name-line .verified-badge {
+    width: 21px;
+    height: 21px;
+    margin-left: 0;
+}
+
+/* Badge di samping username */
+
+.profile-username-line .verified-badge {
+    width: 16px;
+    height: 16px;
+    margin-left: 0;
+}
+
 /* =====================================
-   10. AKSESIBILITAS
+   10. KOMPONEN UMUM
+===================================== */
+
+/* Tombol umum */
+
+.btn,
+.button,
+.primary-button {
+    transition:
+        background var(--transition-fast),
+        transform var(--transition-fast),
+        opacity var(--transition-fast);
+}
+
+.btn:active,
+.button:active,
+.primary-button:active {
+    transform: scale(.97);
+}
+
+/* Input */
+
+input,
+textarea,
+select {
+    max-width: 100%;
+    outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #888;
+    opacity: 1;
+}
+
+/* Gambar profil */
+
+.profile-avatar,
+.profile-photo {
+    object-fit: cover;
+}
+
+/* Scrollbar */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 20px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =====================================
+   11. AKSESIBILITAS
 ===================================== */
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
     outline: 2px solid var(--reaksi-red);
     outline-offset: 3px;
 }
@@ -784,8 +961,12 @@ button:disabled {
     cursor: not-allowed;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 /* =====================================
-   11. RESPONSIVE DESKTOP
+   12. RESPONSIVE TABLET DAN DESKTOP
 ===================================== */
 
 @media (min-width: 768px) {
@@ -822,12 +1003,14 @@ button:disabled {
 
     .share-panel {
         max-height: 75vh;
+        max-height: 75dvh;
+
         border-radius: 20px;
     }
 }
 
 /* =====================================
-   12. RESPONSIVE HP KECIL
+   13. RESPONSIVE HP KECIL
 ===================================== */
 
 @media (max-width: 380px) {
@@ -878,7 +1061,7 @@ button:disabled {
 }
 
 /* =====================================
-   13. RESPONSIVE LANDSCAPE
+   14. RESPONSIVE LANDSCAPE
 ===================================== */
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -911,7 +1094,27 @@ button:disabled {
 }
 
 /* =====================================
-   14. PENGATURAN GERAKAN
+   15. LAYAR BESAR
+===================================== */
+
+@media (min-width: 1200px) {
+
+    .topbar {
+        padding-left: max(24px, calc((100vw - 1200px) / 2));
+        padding-right: max(24px, calc((100vw - 1200px) / 2));
+    }
+
+    .video-card {
+        max-width: 460px;
+    }
+
+    .video-feed {
+        scrollbar-width: none;
+    }
+}
+
+/* =====================================
+   16. PENGATURAN GERAKAN
 ===================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -926,5 +1129,6 @@ button:disabled {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
     }
 }
