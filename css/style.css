@@ -14,6 +14,7 @@
     --reaksi-red: #ff3155;
     --reaksi-gold: #d6ad55;
     --reaksi-muted: #aaa;
+    --reaksi-blue: #20a4f3;
 }
 
 html {
@@ -485,6 +486,93 @@ button {
 }
 
 /* =====================================
+   CENTANG BIRU REAKSI
+===================================== */
+
+/*
+   Elemen badge dibuat melalui SVG dari JavaScript.
+   CSS ini mengatur ukuran dan posisi badge.
+*/
+
+.verified-badge {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    margin-left: 5px;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
+    overflow: visible;
+}
+
+.verified-badge svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Badge di halaman profil */
+
+.profile-name .verified-badge {
+    width: 21px;
+    height: 21px;
+    margin-left: 6px;
+}
+
+/* Badge kecil untuk nama kreator */
+
+.verified-badge.small {
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+}
+
+/* Badge pada informasi video */
+
+.video-info .verified-badge {
+    width: 17px;
+    height: 17px;
+    vertical-align: -3px;
+}
+
+/* Badge pada username profil */
+
+.profile-handle .verified-badge {
+    width: 17px;
+    height: 17px;
+    vertical-align: -3px;
+}
+
+/* Nama profil */
+
+.profile-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+/* Nama kreator di feed */
+
+.creator-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Nama akun yang memiliki badge */
+
+.verified-name {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* =====================================
    AKSESIBILITAS FOKUS
 ===================================== */
 
@@ -565,6 +653,11 @@ a:focus-visible {
 
     .video-actions {
         right: 9px;
+    }
+
+    .profile-name .verified-badge {
+        width: 19px;
+        height: 19px;
     }
 }
 
