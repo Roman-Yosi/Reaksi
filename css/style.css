@@ -1,7 +1,7 @@
 /* =========================================
    REAKSI - MAIN STYLESHEET
    Responsive HP, Tablet dan Desktop
-   Versi Penyempurnaan
+   Versi Penyempurnaan Lengkap
 ========================================= */
 
 /* =====================================
@@ -22,13 +22,15 @@
     --reaksi-black: #080808;
     --reaksi-panel: #191919;
     --reaksi-panel-light: #252525;
+
     --reaksi-red: #ff3155;
     --reaksi-gold: #d6ad55;
     --reaksi-blue: #20a4f3;
+
     --reaksi-muted: #aaa;
     --reaksi-white: #fff;
-    --reaksi-border: rgba(255,255,255,.09);
 
+    --reaksi-border: rgba(255,255,255,.09);
     --reaksi-success: #20c878;
     --reaksi-danger: #ff5268;
 
@@ -52,20 +54,23 @@
 html {
     scroll-behavior: smooth;
     background: var(--reaksi-black);
+
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+
     scrollbar-color: #444 #080808;
 }
 
 body {
-    background: var(--reaksi-black);
-    color: var(--reaksi-white);
-    font-family: Arial, Helvetica, sans-serif;
-
     min-height: 100vh;
     min-height: 100dvh;
 
     overflow-x: hidden;
+
+    background: var(--reaksi-black);
+    color: var(--reaksi-white);
+
+    font-family: Arial, Helvetica, sans-serif;
 
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -133,7 +138,10 @@ a {
     width: 100%;
     height: calc(var(--header-height) + var(--safe-top));
 
-    padding: var(--safe-top) 18px 0;
+    padding:
+        var(--safe-top)
+        18px
+        0;
 
     display: flex;
     align-items: center;
@@ -163,6 +171,7 @@ a {
     display: flex;
     align-items: center;
     gap: 20px;
+
     font-size: 14px;
 }
 
@@ -181,6 +190,7 @@ a {
     font-size: 28px;
     cursor: pointer;
     line-height: 1;
+
     transition: transform var(--transition-fast);
 }
 
@@ -247,7 +257,7 @@ a {
     z-index: 0;
 }
 
-/* Lapisan gelap bagian bawah video */
+/* Lapisan gelap video */
 
 .video-card::after {
     content: "";
@@ -295,6 +305,7 @@ a {
     font-size: 16px;
     font-weight: bold;
     line-height: 1.4;
+
     margin-bottom: 10px;
 
     overflow-wrap: anywhere;
@@ -303,19 +314,17 @@ a {
 .video-info p {
     font-size: 14px;
     line-height: 1.5;
+
     margin-bottom: 10px;
 
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
-.video-info .music {
-    font-size: 12px;
-    color: #eee;
-}
-
+.video-info .music,
 .music {
     font-size: 12px !important;
+    color: #eee;
 }
 
 /* =====================================
@@ -354,7 +363,6 @@ a {
     border: none;
 
     font-size: 29px;
-
     cursor: pointer;
 }
 
@@ -522,12 +530,14 @@ a {
     overscroll-behavior: contain;
 
     background: var(--reaksi-panel);
-
     color: white;
 
     border-radius: 20px 20px 0 0;
 
-    padding: 18px 16px calc(25px + var(--safe-bottom));
+    padding:
+        18px
+        16px
+        calc(25px + var(--safe-bottom));
 
     animation: shareSlideUp .22s ease;
 }
@@ -614,7 +624,6 @@ a {
     border-radius: 50%;
 
     background: #303030;
-
     color: white;
 
     font-size: 23px;
@@ -747,32 +756,41 @@ a {
 
 /* =====================================
    9. CENTANG BIRU REAKSI
+   Gaya badge verifikasi modern
 ===================================== */
 
 /*
-   Badge ini menggunakan SVG dari HTML/JavaScript.
-   CSS mengatur ukuran dan posisi badge.
+   Mendukung dua nama class:
+   .reaksi-verified
+   .verified-badge
+
+   JavaScript createVerifiedBadge()
+   menggunakan .reaksi-verified.
 */
 
+.reaksi-verified,
 .verified-badge {
     display: inline-flex;
-
-    width: 20px;
-    height: 20px;
-
-    margin-left: 5px;
 
     align-items: center;
     justify-content: center;
 
+    width: 20px;
+    height: 20px;
+
     flex: 0 0 auto;
+
+    margin-left: 4px;
 
     vertical-align: middle;
     line-height: 1;
 
     overflow: visible;
+
+    color: var(--reaksi-blue);
 }
 
+.reaksi-verified svg,
 .verified-badge svg {
     display: block;
 
@@ -782,54 +800,63 @@ a {
     overflow: visible;
 }
 
-/* Badge profil */
+/* Badge di samping nama profil */
 
+.profile-name-line .reaksi-verified,
+.profile-name-line .verified-badge,
+.profile-name .reaksi-verified,
 .profile-name .verified-badge {
     width: 21px;
     height: 21px;
-    margin-left: 6px;
+
+    flex-basis: 21px;
+    margin-left: 0;
 }
 
-/* Badge kecil */
+/* Badge kecil di samping username */
 
+.profile-username-line .reaksi-verified,
+.profile-username-line .verified-badge,
+.profile-handle .reaksi-verified,
+.profile-handle .verified-badge {
+    width: 16px;
+    height: 16px;
+
+    flex-basis: 16px;
+    margin-left: 0;
+}
+
+/* Badge nama kreator di video */
+
+.video-info .reaksi-verified,
+.video-info .verified-badge,
+.creator-name .reaksi-verified,
+.creator-name .verified-badge {
+    width: 17px;
+    height: 17px;
+
+    flex-basis: 17px;
+    margin-left: 3px;
+
+    vertical-align: -3px;
+}
+
+/* Ukuran badge kecil umum */
+
+.reaksi-verified.small,
 .verified-badge.small {
     width: 16px;
     height: 16px;
-    margin-left: 4px;
+
+    flex-basis: 16px;
 }
 
-/* Badge informasi video */
-
-.video-info .verified-badge {
-    width: 17px;
-    height: 17px;
-    vertical-align: -3px;
-}
-
-/* Badge username */
-
-.profile-handle .verified-badge {
-    width: 17px;
-    height: 17px;
-    vertical-align: -3px;
-}
-
-/* Nama profil */
-
-.profile-name {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-wrap: wrap;
-    gap: 2px;
-}
-
-/* Baris nama profil */
+/* Baris nama dan username profil */
 
 .profile-name-line,
 .profile-username-line {
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -841,42 +868,55 @@ a {
     margin: 8px 0;
 }
 
+.profile-name {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+    gap: 3px;
+
+    margin: 0;
+}
+
 .profile-name-line .profile-name {
     margin: 0;
 }
 
+/* Username */
+
+.profile-handle {
+    display: inline-flex;
+
+    align-items: center;
+
+    color: var(--reaksi-muted);
+    font-size: 14px;
+}
+
 /* Nama kreator */
 
-.creator-name {
+.creator-name,
+.verified-name {
     display: inline-flex;
+
     align-items: center;
 
     flex-wrap: wrap;
     gap: 4px;
 }
 
-/* Nama akun terverifikasi */
+/* Wadah badge agar tidak bergeser */
 
-.verified-name {
+#profileNameVerified,
+#profileUsernameVerified {
     display: inline-flex;
+
     align-items: center;
-    flex-wrap: wrap;
-}
+    justify-content: center;
 
-/* Badge di samping nama */
-
-.profile-name-line .verified-badge {
-    width: 21px;
-    height: 21px;
-    margin-left: 0;
-}
-
-/* Badge di samping username */
-
-.profile-username-line .verified-badge {
-    width: 16px;
-    height: 16px;
-    margin-left: 0;
+    flex: 0 0 auto;
 }
 
 /* =====================================
@@ -920,27 +960,6 @@ textarea::placeholder {
 .profile-avatar,
 .profile-photo {
     object-fit: cover;
-}
-
-/* Scrollbar */
-
-* {
-    scrollbar-width: thin;
-    scrollbar-color: #444 transparent;
-}
-
-*::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-}
-
-*::-webkit-scrollbar-thumb {
-    background: #444;
-    border-radius: 20px;
-}
-
-*::-webkit-scrollbar-track {
-    background: transparent;
 }
 
 /* =====================================
@@ -1054,9 +1073,11 @@ button:disabled {
         font-size: 21px;
     }
 
-    .profile-name .verified-badge {
+    .profile-name-line .reaksi-verified,
+    .profile-name-line .verified-badge {
         width: 19px;
         height: 19px;
+        flex-basis: 19px;
     }
 }
 
