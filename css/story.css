@@ -1,0 +1,370 @@
+/* =====================================
+   REAKSI - STORY CSS
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080808;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* =====================================
+   HALAMAN STORY
+===================================== */
+
+.story-wrap {
+    width: 100%;
+    max-width: 720px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 18px 16px 90px;
+}
+
+.story-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.story-head h1 {
+    font-size: 22px;
+    margin: 0;
+    font-weight: bold;
+}
+
+.story-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* =====================================
+   TOMBOL
+===================================== */
+
+.story-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #d6ad55;
+    color: #111111;
+    border: none;
+    border-radius: 25px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.story-btn:hover {
+    background: #f0c96f;
+}
+
+.story-btn:active {
+    transform: scale(.96);
+}
+
+.story-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   KETERANGAN
+===================================== */
+
+.story-note {
+    color: #aaaaaa;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0 20px;
+}
+
+.story-status {
+    color: #d6ad55;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   DAFTAR STORY
+===================================== */
+
+.story-list {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(100px, 1fr)
+    );
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.story-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    text-align: center;
+    cursor: pointer;
+}
+
+.story-user:active {
+    transform: scale(.96);
+}
+
+.story-ring {
+    width: 78px;
+    height: 78px;
+    padding: 3px;
+    margin: auto;
+    border-radius: 50%;
+    background: linear-gradient(
+        45deg,
+        #f7b733,
+        #e1306c,
+        #833ab4,
+        #f7b733
+    );
+}
+
+.story-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #080808;
+    border-radius: 50%;
+    background: #303030;
+    color: #ffffff;
+    object-fit: cover;
+    font-size: 25px;
+}
+
+.story-name {
+    display: block;
+    width: 90px;
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.story-empty {
+    grid-column: 1 / -1;
+    padding: 40px 12px;
+    color: #aaaaaa;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* =====================================
+   STORY VIEWER
+===================================== */
+
+.story-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+}
+
+.story-viewer.show {
+    display: flex;
+}
+
+.story-media {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* =====================================
+   BAGIAN ATAS VIEWER
+===================================== */
+
+.story-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px;
+    background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.65),
+        transparent
+    );
+}
+
+.story-top strong {
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.story-top button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 20px;
+    background: rgba(50,50,50,.85);
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* =====================================
+   CAPTION STORY
+===================================== */
+
+.story-caption {
+    position: absolute;
+    right: 15px;
+    bottom: 35px;
+    left: 15px;
+    z-index: 2;
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+    text-shadow: 0 2px 5px #000000;
+}
+
+/* =====================================
+   FORM UPLOAD STORY
+===================================== */
+
+.story-form {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #303030;
+    border-radius: 16px;
+    background: #181818;
+}
+
+.story-form label {
+    display: grid;
+    gap: 10px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.story-form input[type="file"] {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #444444;
+    border-radius: 9px;
+    background: #252525;
+    color: #ffffff;
+}
+
+.story-form textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 13px;
+    border: 1px solid #444444;
+    border-radius: 9px;
+    background: #252525;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    resize: vertical;
+}
+
+.story-form textarea:focus,
+.story-form input:focus {
+    outline: 1px solid #d6ad55;
+}
+
+/* =====================================
+   PRATINJAU FOTO DAN VIDEO
+===================================== */
+
+.story-preview {
+    display: none;
+    width: 100%;
+    max-height: 350px;
+    border-radius: 12px;
+    background: #000000;
+    object-fit: contain;
+}
+
+/* =====================================
+   RESPONSIVE HP
+===================================== */
+
+@media (max-width: 480px) {
+
+    .story-wrap {
+        padding: 16px 12px 80px;
+    }
+
+    .story-head h1 {
+        font-size: 19px;
+    }
+
+    .story-ring {
+        width: 70px;
+        height: 70px;
+    }
+
+    .story-list {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px 8px;
+    }
+
+    .story-name {
+        width: 75px;
+        font-size: 12px;
+    }
+
+    .story-form {
+        padding: 15px;
+    }
+
+}
+
+/* =====================================
+   RESPONSIVE DESKTOP
+===================================== */
+
+@media (min-width: 768px) {
+
+    .story-viewer {
+        padding: 20px;
+    }
+
+    .story-media {
+        max-width: min(100%, 520px);
+        max-height: 92vh;
+    }
+
+}
