@@ -1,8 +1,15 @@
+/* =========================================
+   REAKSI - MAIN STYLESHEET
+   Tampilan responsif HP, Tablet dan Desktop
+========================================= */
+
 /* =====================================
-   RESET DAN DASAR WEBSITE REAKSI
+   1. RESET DAN VARIABEL
 ===================================== */
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -11,46 +18,71 @@
 :root {
     --reaksi-black: #080808;
     --reaksi-panel: #191919;
+    --reaksi-panel-light: #252525;
     --reaksi-red: #ff3155;
     --reaksi-gold: #d6ad55;
-    --reaksi-muted: #aaa;
     --reaksi-blue: #20a4f3;
+    --reaksi-muted: #aaa;
+    --reaksi-white: #fff;
+    --reaksi-border: rgba(255,255,255,.09);
+
+    --header-height: 58px;
+    --bottom-height: 65px;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 html {
     scroll-behavior: smooth;
+    background: var(--reaksi-black);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
     background: var(--reaksi-black);
-    color: white;
-    font-family: Arial, sans-serif;
+    color: var(--reaksi-white);
+    font-family: Arial, Helvetica, sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
 a {
-    text-decoration: none;
     color: inherit;
+    text-decoration: none;
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
     font: inherit;
 }
 
 button {
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-}
-
-a,
-button {
     touch-action: manipulation;
 }
 
+a {
+    touch-action: manipulation;
+}
+
+img,
+video {
+    max-width: 100%;
+}
+
+img {
+    display: block;
+}
+
 /* =====================================
-   HEADER / TOPBAR
+   2. HEADER / TOPBAR
 ===================================== */
 
 .topbar {
@@ -58,22 +90,27 @@ button {
     top: 0;
     left: 0;
     width: 100%;
-    height: 58px;
-    background: rgba(0,0,0,.92);
+    height: calc(var(--header-height) + var(--safe-top));
+    padding: var(--safe-top) 18px 0;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
-    z-index: 100;
-    border-bottom: 1px solid rgba(255,255,255,.06);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+
+    background: rgba(0,0,0,.94);
+    border-bottom: 1px solid var(--reaksi-border);
+
+    z-index: 1000;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
 .logo {
     font-size: 23px;
     font-weight: 900;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 .logo span {
@@ -82,6 +119,7 @@ button {
 
 .top-nav {
     display: flex;
+    align-items: center;
     gap: 20px;
     font-size: 14px;
 }
@@ -92,70 +130,132 @@ button {
 }
 
 .top-nav a:hover,
-.top-nav .active {
-    color: white;
+.top-nav a.active {
+    color: var(--reaksi-white);
     font-weight: bold;
 }
 
 .search-icon {
     font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
 }
 
 /* =====================================
-   VIDEO FEED
+   3. VIDEO FEED
 ===================================== */
 
 .video-feed {
+    position: relative;
+
+    width: 100%;
     height: 100vh;
     height: 100dvh;
+
     overflow-y: auto;
     overflow-x: hidden;
+
     scroll-snap-type: y mandatory;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: none;
+}
+
+.video-feed::-webkit-scrollbar {
+    display: none;
 }
 
 .video-card {
     position: relative;
+
     width: 100%;
     height: 100vh;
     height: 100dvh;
+
+    min-height: 450px;
+
+    overflow: hidden;
+    isolation: isolate;
+
+    background: #111;
+
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    background: #222;
-    overflow: hidden;
 }
 
 .video-player {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
+    object-position: center;
+
     background: #111;
 }
 
+/* Lapisan gelap bagian bawah video */
+
+.video-card::after {
+    content: "";
+
+    position: absolute;
+    inset: 35% 0 0;
+
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0,0,0,.12) 35%,
+        rgba(0,0,0,.72) 100%
+    );
+
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* =====================================
+   4. INFORMASI VIDEO
+===================================== */
+
 .video-info {
     position: absolute;
-    bottom: calc(100px + env(safe-area-inset-bottom));
+
     left: 16px;
-    right: 80px;
+    right: 82px;
+
+    bottom: calc(
+        var(--bottom-height) +
+        var(--safe-bottom) +
+        28px
+    );
+
     z-index: 2;
-    text-shadow: 0 1px 5px black;
+
+    text-shadow: 0 1px 5px rgba(0,0,0,.9);
+
     pointer-events: none;
 }
 
 .video-info h3 {
     font-size: 16px;
+    font-weight: bold;
+    line-height: 1.4;
     margin-bottom: 10px;
 }
 
 .video-info p {
     font-size: 14px;
-    margin-bottom: 10px;
     line-height: 1.5;
+    margin-bottom: 10px;
     overflow-wrap: anywhere;
+}
+
+.video-info .music {
+    font-size: 12px;
+    color: #eee;
 }
 
 .music {
@@ -163,30 +263,48 @@ button {
 }
 
 /* =====================================
-   AKSI VIDEO
+   5. AKSI VIDEO
 ===================================== */
 
 .video-actions {
     position: absolute;
+
     right: 12px;
-    bottom: calc(105px + env(safe-area-inset-bottom));
+
+    bottom: calc(
+        var(--bottom-height) +
+        var(--safe-bottom) +
+        30px
+    );
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 23px;
-    z-index: 3;
+
+    gap: 20px;
+
+    z-index: 5;
 }
 
 .video-actions button,
 .avatar {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 29px;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+
+    color: white;
+    background: transparent;
+    border: none;
+
+    font-size: 29px;
+
+    cursor: pointer;
+}
+
+.video-actions button {
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .video-actions button:active {
@@ -196,18 +314,22 @@ button {
 .video-actions small {
     font-size: 10px;
     margin-top: 5px;
+    font-weight: bold;
 }
 
 .avatar {
     width: 43px;
     height: 43px;
+
     border-radius: 50%;
+
     background: var(--reaksi-red);
-    justify-content: center;
+    border: 2px solid white;
+
+    overflow: hidden;
+
     font-size: 14px;
     font-weight: bold;
-    border: 2px solid white;
-    overflow: hidden;
 }
 
 .avatar img {
@@ -221,22 +343,36 @@ button {
 }
 
 /* =====================================
-   NAVIGASI BAWAH
+   6. NAVIGASI BAWAH
 ===================================== */
 
 .bottom-nav {
     position: fixed;
+
     bottom: 0;
     left: 0;
+
     width: 100%;
-    min-height: 65px;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: #080808;
+
+    min-height: calc(
+        var(--bottom-height) +
+        var(--safe-bottom)
+    );
+
+    padding: 5px 8px var(--safe-bottom);
+
     display: flex;
     justify-content: space-around;
     align-items: center;
-    border-top: 1px solid #252525;
-    z-index: 200;
+
+    background: rgba(8,8,8,.97);
+
+    border-top: 1px solid var(--reaksi-border);
+
+    z-index: 2000;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .bottom-nav a {
@@ -244,52 +380,70 @@ button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     gap: 3px;
-    color: #aaa;
+
     min-width: 48px;
     min-height: 48px;
+
+    color: var(--reaksi-muted);
+
     transition: color .2s ease;
 }
 
 .bottom-nav a:hover,
-.bottom-nav .selected {
+.bottom-nav a.selected {
     color: white;
 }
 
 .bottom-nav span {
     font-size: 23px;
+    line-height: 1.2;
 }
 
 .bottom-nav small {
     font-size: 10px;
+    white-space: nowrap;
 }
 
 .upload-button span {
-    background: white;
-    color: black;
-    font-size: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 42px;
     height: 30px;
-    text-align: center;
-    line-height: 30px;
+
+    background: white;
+    color: black;
+
+    font-size: 27px;
+
     border-radius: 8px;
+
     border-left: 4px solid #00e5ff;
     border-right: 4px solid var(--reaksi-red);
 }
 
 /* =====================================
-   PANEL BAGIKAN REAKSI
+   7. PANEL BAGIKAN REAKSI
 ===================================== */
 
 .share-overlay {
     position: fixed;
     inset: 0;
+
     z-index: 9998;
-    background: rgba(0,0,0,.65);
+
     display: none;
     align-items: flex-end;
     justify-content: center;
-    padding-top: env(safe-area-inset-top);
+
+    padding-top: var(--safe-top);
+
+    background: rgba(0,0,0,.7);
+
+    overscroll-behavior: contain;
 }
 
 .share-overlay.show {
@@ -299,13 +453,21 @@ button {
 .share-panel {
     width: 100%;
     max-width: 500px;
+
+    max-height: 82vh;
     max-height: 82dvh;
+
     overflow-y: auto;
     overscroll-behavior: contain;
+
     background: var(--reaksi-panel);
+
+    color: white;
+
     border-radius: 20px 20px 0 0;
-    padding: 18px 16px calc(25px + env(safe-area-inset-bottom));
-    color: #fff;
+
+    padding: 18px 16px calc(25px + var(--safe-bottom));
+
     animation: shareSlideUp .22s ease;
 }
 
@@ -323,44 +485,49 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     margin-bottom: 20px;
 }
 
 .share-header h3 {
     font-size: 17px;
-    margin: 0;
 }
 
 .share-close {
-    border: 0;
-    background: #333;
-    color: #fff;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
+
+    border: none;
     border-radius: 50%;
+
+    background: #333;
+    color: white;
+
     font-size: 20px;
-    cursor: pointer;
 }
 
 .share-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
     gap: 20px 8px;
 }
 
 .share-option {
-    border: 0;
-    background: transparent;
-    color: #fff;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+
     gap: 8px;
-    font-size: 11px;
-    cursor: pointer;
+
     min-width: 0;
     padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: white;
+    font-size: 11px;
 }
 
 .share-option:active {
@@ -370,15 +537,21 @@ button {
 .share-icon {
     width: 48px;
     height: 48px;
+
     flex-shrink: 0;
-    border-radius: 50%;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
+    border-radius: 50%;
+
+    background: #303030;
+
+    color: white;
+
     font-size: 23px;
     font-weight: bold;
-    background: #303030;
-    color: #fff;
 }
 
 .share-divider {
@@ -388,10 +561,10 @@ button {
 }
 
 .share-section-title {
+    color: var(--reaksi-muted);
     font-size: 13px;
     font-weight: bold;
-    color: #aaa;
-    margin: 0 0 15px;
+    margin-bottom: 15px;
 }
 
 .share-option .share-icon.whatsapp {
@@ -423,29 +596,37 @@ button {
 }
 
 /* =====================================
-   MENU VIDEO PROFIL
+   8. MENU VIDEO PROFIL
 ===================================== */
 
 .profile-video {
     position: relative;
+    overflow: hidden;
 }
 
 .video-menu-button {
     position: absolute;
+
     top: 8px;
     right: 8px;
+
     z-index: 5;
+
     width: 36px;
     height: 36px;
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 50%;
-    background: rgba(0,0,0,.78);
-    color: white;
-    font-size: 22px;
-    cursor: pointer;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50%;
+
+    background: rgba(0,0,0,.78);
+
+    color: white;
+    font-size: 22px;
+
     box-shadow: 0 2px 8px rgba(0,0,0,.35);
 }
 
@@ -455,20 +636,28 @@ button {
 
 .video-delete-option {
     position: absolute;
+
     top: 49px;
     right: 8px;
+
     z-index: 10;
+
     display: none;
+
     min-width: 125px;
+
     padding: 11px 14px;
+
     background: #222;
     color: #ff5268;
+
     border: 1px solid #444;
     border-radius: 7px;
+
     font-size: 12px;
     font-weight: bold;
     text-align: left;
-    cursor: pointer;
+
     box-shadow: 0 4px 15px rgba(0,0,0,.5);
 }
 
@@ -486,35 +675,38 @@ button {
 }
 
 /* =====================================
-   CENTANG BIRU REAKSI
+   9. CENTANG BIRU REAKSI
 ===================================== */
-
-/*
-   Elemen badge dibuat melalui SVG dari JavaScript.
-   CSS ini mengatur ukuran dan posisi badge.
-*/
 
 .verified-badge {
     display: inline-flex;
+
     width: 20px;
     height: 20px;
+
     margin-left: 5px;
-    vertical-align: middle;
+
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+
+    flex: 0 0 auto;
+
+    vertical-align: middle;
     line-height: 1;
+
     overflow: visible;
 }
 
 .verified-badge svg {
     display: block;
+
     width: 100%;
     height: 100%;
+
     overflow: visible;
 }
 
-/* Badge di halaman profil */
+/* Badge profil */
 
 .profile-name .verified-badge {
     width: 21px;
@@ -522,7 +714,7 @@ button {
     margin-left: 6px;
 }
 
-/* Badge kecil untuk nama kreator */
+/* Badge kecil */
 
 .verified-badge.small {
     width: 16px;
@@ -530,7 +722,7 @@ button {
     margin-left: 4px;
 }
 
-/* Badge pada informasi video */
+/* Badge informasi video */
 
 .video-info .verified-badge {
     width: 17px;
@@ -538,7 +730,7 @@ button {
     vertical-align: -3px;
 }
 
-/* Badge pada username profil */
+/* Badge username */
 
 .profile-handle .verified-badge {
     width: 17px;
@@ -552,19 +744,22 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
+
     flex-wrap: wrap;
     gap: 2px;
 }
 
-/* Nama kreator di feed */
+/* Nama kreator */
 
 .creator-name {
     display: inline-flex;
     align-items: center;
+
+    flex-wrap: wrap;
     gap: 4px;
 }
 
-/* Nama akun yang memiliki badge */
+/* Nama akun terverifikasi */
 
 .verified-name {
     display: inline-flex;
@@ -573,33 +768,52 @@ button {
 }
 
 /* =====================================
-   AKSESIBILITAS FOKUS
+   10. AKSESIBILITAS
 ===================================== */
 
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
     outline: 2px solid var(--reaksi-red);
     outline-offset: 3px;
 }
 
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
 /* =====================================
-   RESPONSIVE TABLET DAN DESKTOP
+   11. RESPONSIVE DESKTOP
 ===================================== */
 
 @media (min-width: 768px) {
-    .video-card {
-        max-width: 430px;
-        margin: auto;
-    }
 
     .video-feed {
-        padding-top: 58px;
+        height: calc(100dvh - var(--header-height));
+        margin-top: var(--header-height);
+    }
+
+    .video-card {
+        width: 100%;
+        max-width: 430px;
+
+        height: calc(100dvh - var(--header-height));
+
+        min-height: 450px;
+
+        margin: 0 auto;
     }
 
     .bottom-nav {
-        max-width: 430px;
+        width: 430px;
+        max-width: 100%;
+
         left: 50%;
         transform: translateX(-50%);
+
+        border-radius: 12px 12px 0 0;
     }
 
     .share-overlay {
@@ -607,16 +821,17 @@ a:focus-visible {
     }
 
     .share-panel {
-        border-radius: 20px;
         max-height: 75vh;
+        border-radius: 20px;
     }
 }
 
 /* =====================================
-   RESPONSIVE HP KECIL
+   12. RESPONSIVE HP KECIL
 ===================================== */
 
 @media (max-width: 380px) {
+
     .topbar {
         padding-left: 12px;
         padding-right: 12px;
@@ -629,6 +844,16 @@ a:focus-visible {
     .top-nav {
         gap: 12px;
         font-size: 12px;
+    }
+
+    .video-info {
+        left: 12px;
+        right: 70px;
+    }
+
+    .video-actions {
+        right: 9px;
+        gap: 17px;
     }
 
     .share-panel {
@@ -646,15 +871,6 @@ a:focus-visible {
         font-size: 21px;
     }
 
-    .video-info {
-        left: 12px;
-        right: 70px;
-    }
-
-    .video-actions {
-        right: 9px;
-    }
-
     .profile-name .verified-badge {
         width: 19px;
         height: 19px;
@@ -662,10 +878,44 @@ a:focus-visible {
 }
 
 /* =====================================
-   PENGATURAN GERAKAN
+   13. RESPONSIVE LANDSCAPE
+===================================== */
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+    .video-card {
+        min-height: 100dvh;
+    }
+
+    .video-info {
+        bottom: 75px;
+    }
+
+    .video-actions {
+        bottom: 75px;
+        gap: 10px;
+    }
+
+    .video-actions button {
+        min-height: 35px;
+        font-size: 23px;
+    }
+
+    .bottom-nav {
+        min-height: 55px;
+    }
+
+    .share-panel {
+        max-height: 90dvh;
+    }
+}
+
+/* =====================================
+   14. PENGATURAN GERAKAN
 ===================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     html {
         scroll-behavior: auto;
     }
