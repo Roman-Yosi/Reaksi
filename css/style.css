@@ -1,13 +1,31 @@
+/* =====================================
+   RESET DAN DASAR WEBSITE REAKSI
+===================================== */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+:root {
+    --reaksi-black: #080808;
+    --reaksi-panel: #191919;
+    --reaksi-red: #ff3155;
+    --reaksi-gold: #d6ad55;
+    --reaksi-muted: #aaa;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    background: #080808;
+    background: var(--reaksi-black);
     color: white;
     font-family: Arial, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 a {
@@ -15,18 +33,40 @@ a {
     color: inherit;
 }
 
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+    touch-action: manipulation;
+}
+
+/* =====================================
+   HEADER / TOPBAR
+===================================== */
+
 .topbar {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 58px;
-    background: rgba(0,0,0,.85);
+    background: rgba(0,0,0,.92);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 18px;
-    z-index: 10;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .logo {
@@ -36,7 +76,7 @@ a {
 }
 
 .logo span {
-    color: #ff3155;
+    color: var(--reaksi-red);
 }
 
 .top-nav {
@@ -46,9 +86,11 @@ a {
 }
 
 .top-nav a {
-    color: #aaa;
+    color: var(--reaksi-muted);
+    transition: color .2s ease;
 }
 
+.top-nav a:hover,
 .top-nav .active {
     color: white;
     font-weight: bold;
@@ -58,11 +100,18 @@ a {
     font-size: 28px;
 }
 
+/* =====================================
+   VIDEO FEED
+===================================== */
+
 .video-feed {
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
+    overflow-x: hidden;
     scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .video-card {
@@ -71,24 +120,29 @@ a {
     height: 100vh;
     height: 100dvh;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
     background: #222;
     overflow: hidden;
 }
 
 .video-player {
     position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    background: #111;
 }
 
 .video-info {
     position: absolute;
-    bottom: 100px;
+    bottom: calc(100px + env(safe-area-inset-bottom));
     left: 16px;
     right: 80px;
     z-index: 2;
     text-shadow: 0 1px 5px black;
+    pointer-events: none;
 }
 
 .video-info h3 {
@@ -99,16 +153,22 @@ a {
 .video-info p {
     font-size: 14px;
     margin-bottom: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .music {
     font-size: 12px !important;
 }
 
+/* =====================================
+   AKSI VIDEO
+===================================== */
+
 .video-actions {
     position: absolute;
     right: 12px;
-    bottom: 105px;
+    bottom: calc(105px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -128,6 +188,10 @@ a {
     align-items: center;
 }
 
+.video-actions button:active {
+    transform: scale(.9);
+}
+
 .video-actions small {
     font-size: 10px;
     margin-top: 5px;
@@ -137,37 +201,58 @@ a {
     width: 43px;
     height: 43px;
     border-radius: 50%;
-    background: #ff3155;
+    background: var(--reaksi-red);
     justify-content: center;
     font-size: 14px;
     font-weight: bold;
     border: 2px solid white;
+    overflow: hidden;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .like-btn.liked {
-    color: #ff3155;
+    color: var(--reaksi-red);
 }
+
+/* =====================================
+   NAVIGASI BAWAH
+===================================== */
 
 .bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 65px;
+    min-height: 65px;
+    padding-bottom: env(safe-area-inset-bottom);
     background: #080808;
     display: flex;
     justify-content: space-around;
     align-items: center;
     border-top: 1px solid #252525;
-    z-index: 20;
+    z-index: 200;
 }
 
 .bottom-nav a {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
     color: #aaa;
+    min-width: 48px;
+    min-height: 48px;
+    transition: color .2s ease;
+}
+
+.bottom-nav a:hover,
+.bottom-nav .selected {
+    color: white;
 }
 
 .bottom-nav span {
@@ -176,10 +261,6 @@ a {
 
 .bottom-nav small {
     font-size: 10px;
-}
-
-.bottom-nav .selected {
-    color: white;
 }
 
 .upload-button span {
@@ -192,29 +273,12 @@ a {
     line-height: 30px;
     border-radius: 8px;
     border-left: 4px solid #00e5ff;
-    border-right: 4px solid #ff3155;
+    border-right: 4px solid var(--reaksi-red);
 }
 
-@media (min-width: 768px) {
-    .video-card {
-        max-width: 430px;
-        margin: auto;
-    }
-
-    .video-feed {
-        padding-top: 58px;
-    }
-
-    .bottom-nav {
-        max-width: 430px;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-}
-
-/* ==================================
+/* =====================================
    PANEL BAGIKAN REAKSI
-================================== */
+===================================== */
 
 .share-overlay {
     position: fixed;
@@ -224,6 +288,7 @@ a {
     display: none;
     align-items: flex-end;
     justify-content: center;
+    padding-top: env(safe-area-inset-top);
 }
 
 .share-overlay.show {
@@ -235,7 +300,8 @@ a {
     max-width: 500px;
     max-height: 82dvh;
     overflow-y: auto;
-    background: #191919;
+    overscroll-behavior: contain;
+    background: var(--reaksi-panel);
     border-radius: 20px 20px 0 0;
     padding: 18px 16px calc(25px + env(safe-area-inset-bottom));
     color: #fff;
@@ -246,6 +312,7 @@ a {
     from {
         transform: translateY(100%);
     }
+
     to {
         transform: translateY(0);
     }
@@ -354,9 +421,99 @@ a {
     );
 }
 
-/* RESPONSIVE PANEL BAGIKAN */
+/* =====================================
+   MENU VIDEO PROFIL
+===================================== */
+
+.profile-video {
+    position: relative;
+}
+
+.video-menu-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50%;
+    background: rgba(0,0,0,.78);
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+
+.video-menu-button:hover {
+    background: #333;
+}
+
+.video-delete-option {
+    position: absolute;
+    top: 49px;
+    right: 8px;
+    z-index: 10;
+    display: none;
+    min-width: 125px;
+    padding: 11px 14px;
+    background: #222;
+    color: #ff5268;
+    border: 1px solid #444;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,.5);
+}
+
+.video-delete-option.show {
+    display: block;
+}
+
+.video-delete-option:hover {
+    background: #351b20;
+}
+
+.video-menu-button:active,
+.video-delete-option:active {
+    transform: scale(.95);
+}
+
+/* =====================================
+   AKSESIBILITAS FOKUS
+===================================== */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--reaksi-red);
+    outline-offset: 3px;
+}
+
+/* =====================================
+   RESPONSIVE TABLET DAN DESKTOP
+===================================== */
 
 @media (min-width: 768px) {
+    .video-card {
+        max-width: 430px;
+        margin: auto;
+    }
+
+    .video-feed {
+        padding-top: 58px;
+    }
+
+    .bottom-nav {
+        max-width: 430px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
     .share-overlay {
         align-items: center;
     }
@@ -367,7 +524,25 @@ a {
     }
 }
 
+/* =====================================
+   RESPONSIVE HP KECIL
+===================================== */
+
 @media (max-width: 380px) {
+    .topbar {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .top-nav {
+        gap: 12px;
+        font-size: 12px;
+    }
+
     .share-panel {
         padding-left: 12px;
         padding-right: 12px;
@@ -381,5 +556,32 @@ a {
         width: 43px;
         height: 43px;
         font-size: 21px;
+    }
+
+    .video-info {
+        left: 12px;
+        right: 70px;
+    }
+
+    .video-actions {
+        right: 9px;
+    }
+}
+
+/* =====================================
+   PENGATURAN GERAKAN
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
     }
 }
