@@ -211,3 +211,175 @@ a {
         transform: translateX(-50%);
     }
 }
+
+/* ==================================
+   PANEL BAGIKAN REAKSI
+================================== */
+
+.share-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.share-overlay.show {
+    display: flex;
+}
+
+.share-panel {
+    width: 100%;
+    max-width: 500px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: #191919;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(25px + env(safe-area-inset-bottom));
+    color: #fff;
+    animation: shareSlideUp .22s ease;
+}
+
+@keyframes shareSlideUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.share-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.share-header h3 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.share-close {
+    border: 0;
+    background: #333;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.share-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px 8px;
+}
+
+.share-option {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    cursor: pointer;
+    min-width: 0;
+    padding: 0;
+}
+
+.share-option:active {
+    transform: scale(.92);
+}
+
+.share-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    background: #303030;
+    color: #fff;
+}
+
+.share-divider {
+    height: 1px;
+    background: #333;
+    margin: 20px 0;
+}
+
+.share-section-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #aaa;
+    margin: 0 0 15px;
+}
+
+.share-option .share-icon.whatsapp {
+    background: #20bd5a;
+}
+
+.share-option .share-icon.facebook {
+    background: #1877f2;
+}
+
+.share-option .share-icon.telegram {
+    background: #229ed9;
+}
+
+.share-option .share-icon.xbrand {
+    background: #000;
+    border: 1px solid #444;
+}
+
+.share-option .share-icon.instagram {
+    background: linear-gradient(
+        45deg,
+        #feda75,
+        #fa7e1e,
+        #d62976,
+        #962fbf,
+        #4f5bd5
+    );
+}
+
+/* RESPONSIVE PANEL BAGIKAN */
+
+@media (min-width: 768px) {
+    .share-overlay {
+        align-items: center;
+    }
+
+    .share-panel {
+        border-radius: 20px;
+        max-height: 75vh;
+    }
+}
+
+@media (max-width: 380px) {
+    .share-panel {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .share-grid {
+        gap: 18px 5px;
+    }
+
+    .share-icon {
+        width: 43px;
+        height: 43px;
+        font-size: 21px;
+    }
+}
