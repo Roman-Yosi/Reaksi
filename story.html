@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Lihat Story kreator REAKSI.">
+<title>Story - REAKSI</title>
+
+<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/story.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;min-height:100vh
+}
+.story-wrap{max-width:700px;margin:auto;padding:20px 16px 80px}
+.story-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.story-head h1{font-size:22px}
+.story-btn{
+ background:#d6ad55;color:#111;border:0;border-radius:25px;
+ padding:11px 16px;font-weight:bold;text-decoration:none;cursor:pointer
+}
+.story-note{color:#aaa;font-size:13px}
+.story-list{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+ gap:18px;margin-top:25px
+}
+.story-user{background:none;border:0;color:white;text-align:center;cursor:pointer}
+.story-ring{
+ width:78px;height:78px;padding:3px;margin:auto auto 8px;
+ border-radius:50%;background:linear-gradient(45deg,#f7b733,#e1306c,#833ab4)
+}
+.story-avatar{
+ width:100%;height:100%;border-radius:50%;object-fit:cover;
+ background:#333;border:3px solid #080808;
+ display:flex;align-items:center;justify-content:center;font-size:25px
+}
+.story-name{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}
+.story-empty{color:#aaa;text-align:center;padding:35px 10px;grid-column:1/-1}
+.story-viewer{
+ position:fixed;inset:0;background:#000;z-index:9999;
+ display:none;align-items:center;justify-content:center
+}
+.story-viewer.show{display:flex}
+.story-media{max-width:100%;max-height:100%;object-fit:contain}
+.story-top{
+ position:absolute;top:0;left:0;right:0;padding:18px;
+ display:flex;justify-content:space-between;z-index:2
+}
+.story-top button{
+ background:#333;color:white;border:0;border-radius:20px;padding:10px
+}
+.story-caption{
+ position:absolute;bottom:35px;text-align:center;left:15px;right:15px
+}
+</style>
+</head>
+
+<body>
+
+<main class="story-wrap">
+
+<header class="story-head">
+<h1>◉ Story REAKSI</h1>
+<a class="story-btn" href="./index.html">Beranda</a>
+</header>
+
+<p class="story-note">Bagikan foto dan video yang akan tampil selama 24 jam.</p>
+
+<a class="story-btn" href="./story-upload.html">＋ Buat Story</a>
+
+<section id="storyList" class="story-list">
+<div class="story-empty">Menghubungkan ke REAKSI...</div>
+</section>
+
+</main>
+
+<div id="viewer" class="story-viewer">
+<div class="story-top">
+<strong id="viewerName">Story</strong>
+<button id="closeViewer" type="button">Tutup ✕</button>
+</div>
+<div id="mediaBox"></div>
+<div id="viewerCaption" class="story-caption"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+"use strict";
+
+// =====================================
+// FIREBASE REAKSI
+// =====================================
+
+const firebaseConfig = {
+ apiKey:"AIzaSyDRfPta0F2jt8YZR5Z0uMel_CfJcDh8vQ",
+ authDomain:"project-64e53280-0320-4925-817.firebaseapp.com",
+ projectId:"project-64e53280-0320-4925-817",
+ storageBucket:"project-64e53280-0320-4925-817.firebasestorage.app",
+ messagingSenderId:"96614795621",
+ appId:"1:96614795621:web:12bbaf951f33951675798c",
+ measurementId:"G-MC8FJDJ7V6"
+};
+
+const list=document.getElementById("storyList");
+const viewer=document.getElementById("viewer");
+let stories=[];
+let current=0;
+let timer=null;
+
+function showMessage(message){
+ list.innerHTML="";
+ const div=document.createElement("div");
+ div.className="story-empty";
+ div.textContent=message;
+ list.appendChild(div);
+}
+
+function escapeText(value){
+ return String(value||"");
+}
+
+// =====================================
+// MEMBUKA STORY
+// =====================================
+
+function openStory(index){
+ current=index;
+ showStory();
+}
+
+function showStory(){
+ clearTimeout(timer);
+
+ const s=stories[current];
+ if(!s)return closeStory();
+
+ document.getElementById("viewerName").textContent=
+ s.username||"Kreator";
+
+ document.getElementById("viewerCaption").textContent=
+ s.caption||"";
+
+ const box=document.getElementById("mediaBox");
+ box.innerHTML="";
+
+ let media;
+
+ if(s.mediaType==="video"){
+  media=document.createElement("video");
+  media.src=s.mediaUrl;
+  media.autoplay=true;
+  media.playsInline=true;
+  media.controls=true;
+  media.onended=nextStory;
+  timer=setTimeout(nextStory,15000);
+ }else{
+  media=document.createElement("img");
+  media.src=s.mediaUrl;
+  media.alt="Story REAKSI";
+  timer=setTimeout(nextStory,5000);
+ }
+
+ media.className="story-media";
+ media.onerror=()=>{
+  box.textContent="Media Story tidak dapat dimuat.";
+ };
+
+ box.appendChild(media);
+
+ viewer.classList.add("show");
+}
+
+// =====================================
+// NAVIGASI STORY
+// =====================================
+
+function nextStory(){
+ if(current<stories.length-1){
+  openStory(current+1);
+ }else{
+  closeStory();
+ }
+}
+
+function closeStory(){
+ clearTimeout(timer);
+ viewer.classList.remove("show");
+ document.getElementById("mediaBox").innerHTML="";
+}
+
+document.getElementById("closeViewer").onclick=closeStory;
+
+viewer.addEventListener("click",function(e){
+ if(e.target===viewer)closeStory();
+});
+
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape")closeStory();
+});
+
+// =====================================
+// TAMPILKAN DAFTAR STORY
+// =====================================
+
+function renderStories(){
+
+ const groups={};
+
+ stories.forEach(s=>{
+  if(!groups[s.uid])groups[s.uid]=[];
+  groups[s.uid].push(s);
+ });
+
+ list.innerHTML="";
+
+ const ids=Object.keys(groups);
+
+ if(ids.length===0){
+  showMessage("Belum ada Story. Jadilah yang pertama membagikan Story!");
+  return;
+ }
+
+ ids.forEach(uid=>{
+
+  const items=groups[uid];
+  const s=items[0];
+
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="story-user";
+
+  const ring=document.createElement("div");
+  ring.className="story-ring";
+
+  const avatar=document.createElement("div");
+  avatar.className="story-avatar";
+
+  if(s.avatarUrl){
+   const img=document.createElement("img");
+   img.src=s.avatarUrl;
+   img.className="story-avatar";
+   img.alt="";
+   ring.appendChild(img);
+  }else{
+   avatar.textContent=(s.username||"?").charAt(0).toUpperCase();
+   ring.appendChild(avatar);
+  }
+
+  const name=document.createElement("span");
+  name.className="story-name";
+  name.textContent=s.username||"Kreator";
+
+  button.appendChild(ring);
+  button.appendChild(name);
+
+  button.onclick=()=>{
+   const index=stories.indexOf(items[0]);
+   openStory(index);
+  };
+
+  list.appendChild(button);
+
+ });
+
+}
+
+// =====================================
+// HUBUNGKAN FIREBASE
+// =====================================
+
+try{
+
+ if(!firebase.apps.length){
+  firebase.initializeApp(firebaseConfig);
+ }
+
+ const db=firebase.firestore();
+
+ db.collection("stories")
+  .where("expiresAt",">",firebase.firestore.Timestamp.now())
+  .orderBy("expiresAt")
+  .onSnapshot(snapshot=>{
+
+   stories=snapshot.docs.map(doc=>({
+    id:doc.id,
+    ...doc.data()
+   }));
+
+   stories.sort((a,b)=>{
+    const ta=a.createdAt?.toMillis?.()||0;
+    const tb=b.createdAt?.toMillis?.()||0;
+    return ta-tb;
+   });
+
+   renderStories();
+
+  },error=>{
+
+   console.error("Kesalahan Story:",error);
+
+   showMessage(
+    "Gagal memuat Story. Periksa koneksi internet dan Firestore Rules."
+   );
+
+  });
+
+}catch(error){
+
+ console.error("Firebase gagal dijalankan:",error);
+
+ showMessage(
+  "Firebase belum berhasil terhubung. Muat ulang halaman atau periksa konfigurasi."
+ );
+
+}
+
+</script>
+
+</body>
+</html>
