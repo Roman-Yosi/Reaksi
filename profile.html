@@ -20,184 +20,650 @@
     --black:#080808;
     --panel:#151515;
     --muted:#999;
+    --red:#ff4058;
 }
+
 * {box-sizing:border-box}
-body {background:var(--black);color:white}
+
+body {
+    background:var(--black);
+    color:white;
+}
+
+button,input,textarea {
+    font:inherit;
+}
+
+button:disabled {
+    opacity:.55;
+    cursor:not-allowed;
+}
 
 .profile-container {
-    width:100%;max-width:850px;min-height:85vh;
-    margin:auto;padding:90px 16px 110px;
+    width:100%;
+    max-width:850px;
+    min-height:85vh;
+    margin:auto;
+    padding:90px 16px 110px;
 }
-.profile-header {text-align:center;padding:20px 10px 25px}
+
+.profile-header {
+    text-align:center;
+    padding:20px 10px 25px;
+}
+
 .profile-avatar {
-    width:100px;height:100px;margin:0 auto 15px;
-    border-radius:50%;display:flex;align-items:center;
-    justify-content:center;background:linear-gradient(145deg,#d6ad55,#73501b);
-    color:#080808;border:3px solid var(--gold);
-    font-size:30px;font-weight:800;overflow:hidden;
+    width:100px;
+    height:100px;
+    margin:0 auto 15px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(145deg,#d6ad55,#73501b);
+    color:#080808;
+    border:3px solid var(--gold);
+    font-size:30px;
+    font-weight:800;
+    overflow:hidden;
 }
-.profile-avatar img {width:100%;height:100%;object-fit:cover}
-.profile-name {margin:8px 0;font-size:22px;overflow-wrap:anywhere}
-.profile-handle {color:var(--muted);font-size:14px}
+
+.profile-avatar img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.profile-name {
+    margin:8px 0;
+    font-size:22px;
+    overflow-wrap:anywhere;
+}
+
+.profile-handle {
+    color:var(--muted);
+    font-size:14px;
+}
+
 .profile-bio {
-    margin:12px auto;max-width:450px;color:#ccc;
-    font-size:14px;line-height:1.6;overflow-wrap:anywhere;
+    margin:12px auto;
+    max-width:450px;
+    color:#ccc;
+    font-size:14px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
 }
+
 .social-links {
-    display:flex;justify-content:center;flex-wrap:wrap;
-    gap:9px;margin:14px auto;max-width:500px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin:14px auto;
+    max-width:500px;
 }
+
 .social-links a {
-    color:var(--gold);font-size:12px;text-decoration:none;
-    border:1px solid #393939;padding:7px 11px;border-radius:20px;
+    color:var(--gold);
+    font-size:12px;
+    text-decoration:none;
+    border:1px solid #393939;
+    padding:7px 11px;
+    border-radius:20px;
 }
+
 .profile-stats {
-    display:flex;justify-content:center;gap:38px;margin:25px 0;
+    display:flex;
+    justify-content:center;
+    gap:38px;
+    margin:25px 0;
 }
-.profile-stats div {min-width:55px;text-align:center}
-.profile-stats b {display:block;font-size:20px}
-.profile-stats p {margin:5px 0 0;color:var(--muted);font-size:12px}
+
+.profile-stats div {
+    min-width:55px;
+    text-align:center;
+}
+
+.profile-stats b {
+    display:block;
+    font-size:20px;
+}
+
+.profile-stats p {
+    margin:5px 0 0;
+    color:var(--muted);
+    font-size:12px;
+}
+
 .profile-buttons {
-    display:flex;justify-content:center;gap:10px;
-    flex-wrap:wrap;margin:20px 0;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:20px 0;
 }
-.profile-buttons a,.profile-buttons button {
-    min-width:125px;padding:11px 18px;border:1px solid #393939;
-    border-radius:7px;background:#222;color:white;
-    text-decoration:none;font-size:13px;font-weight:600;cursor:pointer;
+
+.profile-buttons a,
+.profile-buttons button {
+    min-width:125px;
+    padding:11px 18px;
+    border:1px solid #393939;
+    border-radius:7px;
+    background:#222;
+    color:white;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
 }
+
 .profile-buttons .primary {
-    background:var(--gold);border-color:var(--gold);color:#080808;
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#080808;
 }
-.profile-divider {border:0;border-top:1px solid #252525;margin:25px 0}
+
+.profile-divider {
+    border:0;
+    border-top:1px solid #252525;
+    margin:25px 0;
+}
+
 .profile-section {margin-top:25px}
+
 .profile-tabs {
-    display:flex;justify-content:center;
-    border-bottom:1px solid #292929;margin-bottom:12px;
+    display:flex;
+    justify-content:center;
+    border-bottom:1px solid #292929;
+    margin-bottom:12px;
 }
+
 .profile-tab {
-    padding:13px 28px;color:#aaa;font-size:13px;
-    font-weight:600;border-bottom:2px solid var(--gold);
+    padding:13px 28px;
+    color:#aaa;
+    font-size:13px;
+    font-weight:600;
+    border-bottom:2px solid var(--gold);
 }
+
 .video-grid {
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:3px;
 }
+
 .profile-video {
-    position:relative;aspect-ratio:3/4;background:#181818;
-    overflow:hidden;cursor:pointer;
+    position:relative;
+    aspect-ratio:3/4;
+    background:#181818;
+    overflow:hidden;
+    cursor:pointer;
 }
-.profile-video video {width:100%;height:100%;object-fit:cover;display:block}
+
+.profile-video video {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+}
+
 .video-overlay {
-    position:absolute;inset:0;display:flex;flex-direction:column;
-    justify-content:flex-end;padding:8px;
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    padding:8px;
     background:linear-gradient(transparent 45%,rgba(0,0,0,.8));
     pointer-events:none;
 }
+
 .video-title {
-    color:white;font-size:12px;font-weight:700;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    color:white;
+    font-size:12px;
+    font-weight:700;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
-.video-caption,.video-hashtags {
-    font-size:10px;margin-top:3px;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap;
+
+.video-caption,
+.video-hashtags {
+    font-size:10px;
+    margin-top:3px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
+
 .video-caption {color:#ddd}
 .video-hashtags {color:var(--gold)}
-.video-views {color:white;font-size:11px;margin-top:5px}
-.profile-message {
-    color:#aaa;text-align:center;padding:22px 10px;
-    font-size:13px;line-height:1.6;
+
+.video-views {
+    color:white;
+    font-size:11px;
+    margin-top:5px;
 }
+
+.profile-message {
+    color:#aaa;
+    text-align:center;
+    padding:22px 10px;
+    font-size:13px;
+    line-height:1.6;
+}
+
 .profile-loading {color:var(--gold)}
 .profile-error {color:#ff7777}
-.video-empty-icon {font-size:35px;margin-bottom:10px}
+
+.video-empty-icon {
+    font-size:35px;
+    margin-bottom:10px;
+}
+
 .video-empty-action {
-    display:inline-block;margin-top:12px;padding:10px 18px;
-    border-radius:6px;background:var(--gold);color:#080808;
-    text-decoration:none;font-size:13px;font-weight:700;
+    display:inline-block;
+    margin-top:12px;
+    padding:10px 18px;
+    border-radius:6px;
+    background:var(--gold);
+    color:#080808;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
 }
 
 /* MODAL VIDEO */
-.video-modal {
-    display:none;position:fixed;inset:0;z-index:9999;
-    background:rgba(0,0,0,.96);align-items:center;
-    justify-content:center;padding:20px;
-}
-.video-modal.show {display:flex}
-.modal-content {width:100%;max-width:430px;text-align:center}
-.modal-video {
-    width:100%;max-height:72vh;background:black;border-radius:8px;
-}
-.modal-title {margin:12px 0 5px;font-size:15px}
-.modal-caption {color:#bbb;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.modal-close {
-    position:absolute;top:18px;right:20px;border:0;
-    background:transparent;color:white;font-size:30px;cursor:pointer;
-}
-.modal-share {
-    margin-top:12px;padding:10px 20px;border:0;border-radius:6px;
-    background:var(--gold);color:black;font-weight:bold;cursor:pointer;
-}
 
-/* MODAL EDIT PROFIL */
-.edit-modal {
-    display:none;position:fixed;inset:0;z-index:10000;
-    background:rgba(0,0,0,.88);padding:15px;
-    align-items:center;justify-content:center;
-}
-.edit-modal.show {display:flex}
-.edit-box {
-    width:100%;max-width:480px;max-height:90vh;overflow-y:auto;
-    background:#171717;border:1px solid #333;border-radius:12px;
+.video-modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    background:rgba(0,0,0,.96);
+    align-items:center;
+    justify-content:center;
     padding:20px;
 }
+
+.video-modal.show {display:flex}
+
+.modal-content {
+    width:100%;
+    max-width:430px;
+    text-align:center;
+}
+
+.modal-video {
+    width:100%;
+    max-height:65vh;
+    background:black;
+    border-radius:8px;
+}
+
+.modal-title {
+    margin:12px 0 5px;
+    font-size:15px;
+}
+
+.modal-caption {
+    color:#bbb;
+    font-size:13px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.modal-close {
+    position:absolute;
+    top:18px;
+    right:20px;
+    border:0;
+    background:transparent;
+    color:white;
+    font-size:30px;
+    cursor:pointer;
+}
+
+.modal-share {
+    margin-top:12px;
+    padding:11px 22px;
+    border:0;
+    border-radius:6px;
+    background:var(--gold);
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* MENU BAGIKAN */
+
+.share-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:10010;
+    background:rgba(0,0,0,.72);
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.share-overlay.show {display:flex}
+
+.share-panel {
+    width:100%;
+    max-width:520px;
+    max-height:85vh;
+    overflow-y:auto;
+    background:#181818;
+    color:white;
+    border-radius:20px 20px 0 0;
+    padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+    animation:shareUp .22s ease;
+}
+
+@keyframes shareUp {
+    from {transform:translateY(100%)}
+    to {transform:translateY(0)}
+}
+
+.share-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+}
+
+.share-heading h3 {
+    font-size:17px;
+    margin:0;
+}
+
+.share-heading button {
+    border:0;
+    background:none;
+    color:white;
+    font-size:28px;
+    cursor:pointer;
+}
+
+.share-options {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:15px 8px;
+}
+
+.share-option {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    border:0;
+    background:none;
+    color:white;
+    cursor:pointer;
+    min-width:0;
+}
+
+.share-icon {
+    width:49px;
+    height:49px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    font-weight:bold;
+    background:#333;
+}
+
+.share-icon.whatsapp {background:#25D366;color:white}
+.share-icon.facebook {background:#1877F2;color:white}
+.share-icon.telegram {background:#229ED9;color:white}
+.share-icon.copy {background:#444}
+.share-icon.more {background:#444}
+
+.share-option small {
+    font-size:10px;
+    color:#ddd;
+    text-align:center;
+}
+
+.share-separator {
+    height:1px;
+    background:#383838;
+    margin:22px 0 17px;
+}
+
+.share-section-title {
+    font-size:13px;
+    color:#aaa;
+    margin:0 0 10px;
+}
+
+.video-action {
+    display:flex;
+    align-items:center;
+    width:100%;
+    gap:14px;
+    padding:14px 4px;
+    border:0;
+    border-bottom:1px solid #303030;
+    background:transparent;
+    color:white;
+    text-align:left;
+    cursor:pointer;
+}
+
+.video-action-icon {
+    width:35px;
+    text-align:center;
+    font-size:21px;
+}
+
+.video-action-text {
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    gap:4px;
+}
+
+.video-action-text strong {font-size:14px}
+.video-action-text small {font-size:11px;color:#999}
+.video-action-arrow {font-size:22px;color:#888}
+
+.video-action.delete {color:var(--red)}
+.video-action.delete small {color:#d68a94}
+
+/* MODAL EDIT VIDEO DAN PROFIL */
+
+.edit-modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:10020;
+    background:rgba(0,0,0,.88);
+    padding:15px;
+    align-items:center;
+    justify-content:center;
+}
+
+.edit-modal.show {display:flex}
+
+.edit-box {
+    width:100%;
+    max-width:480px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:#171717;
+    border:1px solid #333;
+    border-radius:12px;
+    padding:20px;
+}
+
 .edit-heading {
-    display:flex;align-items:center;justify-content:space-between;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
     margin-bottom:18px;
 }
-.edit-heading h2 {font-size:19px;margin:0}
+
+.edit-heading h2 {
+    font-size:19px;
+    margin:0;
+}
+
 .edit-close {
-    border:0;background:none;color:white;font-size:27px;cursor:pointer;
+    border:0;
+    background:none;
+    color:white;
+    font-size:27px;
+    cursor:pointer;
 }
+
 .edit-group {margin-bottom:14px}
+
 .edit-group label {
-    display:block;font-size:13px;color:#ddd;margin-bottom:7px;
+    display:block;
+    font-size:13px;
+    color:#ddd;
+    margin-bottom:7px;
 }
-.edit-group input,.edit-group textarea {
-    width:100%;padding:12px;border:1px solid #393939;
-    border-radius:7px;background:#0c0c0c;color:white;
-    font:inherit;font-size:14px;outline:none;
+
+.edit-group input,
+.edit-group textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #393939;
+    border-radius:7px;
+    background:#0c0c0c;
+    color:white;
+    font-size:14px;
+    outline:none;
 }
-.edit-group textarea {min-height:75px;resize:vertical}
-.edit-group input:focus,.edit-group textarea:focus {border-color:var(--gold)}
-.edit-hint {font-size:11px;color:#999;margin-top:5px}
+
+.edit-group textarea {
+    min-height:75px;
+    resize:vertical;
+}
+
+.edit-group input:focus,
+.edit-group textarea:focus {
+    border-color:var(--gold);
+}
+
+.edit-hint {
+    font-size:11px;
+    color:#999;
+    margin-top:5px;
+}
+
 .photo-area {
-    display:flex;align-items:center;gap:15px;margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:18px;
 }
+
 .photo-preview {
-    width:75px;height:75px;border-radius:50%;overflow:hidden;
-    flex-shrink:0;background:#333;border:2px solid var(--gold);
-    display:flex;align-items:center;justify-content:center;
-    color:var(--gold);font-weight:bold;font-size:22px;
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    overflow:hidden;
+    flex-shrink:0;
+    background:#333;
+    border:2px solid var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--gold);
+    font-weight:bold;
+    font-size:22px;
 }
-.photo-preview img {width:100%;height:100%;object-fit:cover}
-.photo-area input {font-size:12px;max-width:220px}
-.edit-actions {display:flex;gap:10px;margin-top:18px}
+
+.photo-preview img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.photo-area input {
+    font-size:12px;
+    max-width:220px;
+}
+
+.edit-actions {
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
 .edit-actions button {
-    flex:1;padding:12px;border:0;border-radius:7px;
-    font-weight:bold;cursor:pointer;
+    flex:1;
+    padding:12px;
+    border:0;
+    border-radius:7px;
+    font-weight:bold;
+    cursor:pointer;
 }
-.save-profile {background:var(--gold);color:#080808}
-.cancel-profile {background:#333;color:white}
-.edit-status {font-size:12px;color:var(--gold);margin-top:10px;line-height:1.5}
+
+.save-profile,
+.save-video {
+    background:var(--gold);
+    color:#080808;
+}
+
+.cancel-profile {
+    background:#333;
+    color:white;
+}
+
+.edit-status {
+    font-size:12px;
+    color:var(--gold);
+    margin-top:10px;
+    line-height:1.5;
+}
+
 .edit-status.error {color:#ff7777}
 
+/* TOMBOL MENU PADA KARTU VIDEO */
+
+.video-card-menu {
+    position:absolute;
+    top:8px;
+    right:8px;
+    z-index:5;
+    width:34px;
+    height:34px;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:50%;
+    background:rgba(0,0,0,.72);
+    color:white;
+    font-size:21px;
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
 @media(max-width:480px) {
-    .profile-container {padding-left:10px;padding-right:10px}
+    .profile-container {
+        padding-left:10px;
+        padding-right:10px;
+    }
+
     .profile-stats {gap:25px}
     .profile-avatar {width:90px;height:90px}
     .video-grid {gap:2px}
     .edit-box {padding:16px}
+    .share-options {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        animation-duration:.01ms !important;
+        transition-duration:.01ms !important;
+    }
 }
 </style>
 </head>
@@ -239,6 +705,7 @@ body {background:var(--black);color:white}
 <hr class="profile-divider">
 
 <section class="profile-section">
+
     <div class="profile-tabs">
         <div class="profile-tab">▦ VIDEO</div>
     </div>
@@ -253,22 +720,137 @@ body {background:var(--black);color:white}
         <div class="video-empty-icon">▣</div>
         Belum ada video yang diunggah.
     </div>
-</section>
 
+</section>
 </main>
 
 <!-- MODAL VIDEO -->
+
 <div class="video-modal" id="videoModal">
     <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+
     <div class="modal-content">
         <video id="modalVideo" class="modal-video" controls playsinline></video>
         <h3 class="modal-title" id="modalTitle"></h3>
         <p class="modal-caption" id="modalCaption"></p>
-        <button class="modal-share" id="modalShare">Bagikan Video</button>
+        <button class="modal-share" id="modalShare">↗ Bagikan Video</button>
+    </div>
+</div>
+
+<!-- MENU BAGIKAN VIDEO -->
+
+<div class="share-overlay" id="shareOverlay">
+    <div class="share-panel">
+
+        <div class="share-heading">
+            <h3>Bagikan video</h3>
+            <button type="button" id="closeShare" aria-label="Tutup">×</button>
+        </div>
+
+        <div class="share-options">
+
+            <button type="button" class="share-option" id="shareCopy">
+                <span class="share-icon copy">🔗</span>
+                <small>Salin tautan</small>
+            </button>
+
+            <button type="button" class="share-option" id="shareWhatsApp">
+                <span class="share-icon whatsapp">◉</span>
+                <small>WhatsApp</small>
+            </button>
+
+            <button type="button" class="share-option" id="shareFacebook">
+                <span class="share-icon facebook">f</span>
+                <small>Facebook</small>
+            </button>
+
+            <button type="button" class="share-option" id="shareTelegram">
+                <span class="share-icon telegram">➤</span>
+                <small>Telegram</small>
+            </button>
+
+            <button type="button" class="share-option" id="shareMore">
+                <span class="share-icon more">↗</span>
+                <small>Lainnya</small>
+            </button>
+
+        </div>
+
+        <div id="ownerVideoActions" hidden>
+
+            <div class="share-separator"></div>
+
+            <h4 class="share-section-title">Kelola video</h4>
+
+            <button type="button" class="video-action" id="actionEditVideo">
+                <span class="video-action-icon">✏️</span>
+                <span class="video-action-text">
+                    <strong>Edit video</strong>
+                    <small>Ubah judul, deskripsi, dan hashtag</small>
+                </span>
+                <span class="video-action-arrow">›</span>
+            </button>
+
+            <button type="button" class="video-action" id="actionDownloadVideo">
+                <span class="video-action-icon">⬇️</span>
+                <span class="video-action-text">
+                    <strong>Simpan video</strong>
+                    <small>Unduh video ke perangkat</small>
+                </span>
+                <span class="video-action-arrow">›</span>
+            </button>
+
+            <button type="button" class="video-action delete" id="actionDeleteVideo">
+                <span class="video-action-icon">🗑️</span>
+                <span class="video-action-text">
+                    <strong>Hapus video</strong>
+                    <small>Hapus video dari REAKSI</small>
+                </span>
+                <span class="video-action-arrow">›</span>
+            </button>
+
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT VIDEO -->
+
+<div class="edit-modal" id="editVideoModal">
+    <div class="edit-box">
+
+        <div class="edit-heading">
+            <h2>Edit video</h2>
+            <button class="edit-close" id="closeEditVideo" aria-label="Tutup">×</button>
+        </div>
+
+        <div class="edit-group">
+            <label for="videoEditTitle">Judul video</label>
+            <input id="videoEditTitle" maxlength="100" placeholder="Masukkan judul video">
+        </div>
+
+        <div class="edit-group">
+            <label for="videoEditDescription">Deskripsi</label>
+            <textarea id="videoEditDescription" maxlength="2000" placeholder="Tulis deskripsi video"></textarea>
+        </div>
+
+        <div class="edit-group">
+            <label for="videoEditHashtags">Hashtag</label>
+            <input id="videoEditHashtags" maxlength="500" placeholder="#reaksi #video">
+            <div class="edit-hint">Pisahkan setiap hashtag dengan spasi.</div>
+        </div>
+
+        <div class="edit-status" id="videoEditStatus"></div>
+
+        <div class="edit-actions">
+            <button type="button" class="cancel-profile" id="cancelVideoEdit">Batal</button>
+            <button type="button" class="save-video" id="saveVideoEdit">Simpan perubahan</button>
+        </div>
+
     </div>
 </div>
 
 <!-- MODAL EDIT PROFIL -->
+
 <div class="edit-modal" id="editModal">
     <div class="edit-box">
 
@@ -341,8 +923,8 @@ body {background:var(--black);color:white}
         <div class="edit-status" id="editStatus"></div>
 
         <div class="edit-actions">
-            <button class="cancel-profile" id="cancelEdit">Batal</button>
-            <button class="save-profile" id="saveProfile">Simpan Profil</button>
+            <button type="button" class="cancel-profile" id="cancelEdit">Batal</button>
+            <button type="button" class="save-profile" id="saveProfile">Simpan Profil</button>
         </div>
 
     </div>
@@ -378,12 +960,11 @@ if (!firebase.apps.length) {
 const db = firebase.firestore();
 const auth = firebase.auth();
 
-// =====================================
-// CLOUDINARY IMAGE CONFIGURATION
-// =====================================
-
 const CLOUDINARY_CLOUD_NAME = "nusulrbr";
 const CLOUDINARY_IMAGE_PRESET = "reaksi_image";
+
+const PUBLIC_USERNAME = "bangxroman";
+const PUBLIC_DISPLAY_NAME = "Roman Yosi";
 
 // =====================================
 // ELEMENT HTML
@@ -409,21 +990,30 @@ const modalVideo = document.getElementById("modalVideo");
 const modalTitle = document.getElementById("modalTitle");
 const modalCaption = document.getElementById("modalCaption");
 
+const shareOverlay = document.getElementById("shareOverlay");
+const ownerVideoActions = document.getElementById("ownerVideoActions");
+
 const editModal = document.getElementById("editModal");
 const photoFile = document.getElementById("photoFile");
 const photoPreview = document.getElementById("photoPreview");
 const editStatus = document.getElementById("editStatus");
 const saveProfileButton = document.getElementById("saveProfile");
 
+const editVideoModal = document.getElementById("editVideoModal");
+const videoEditStatus = document.getElementById("videoEditStatus");
+const saveVideoEditButton = document.getElementById("saveVideoEdit");
+
 let currentUser = null;
 let currentVideos = [];
+let currentVideo = null;
 let currentShareUrl = "";
 let loadRequest = 0;
 let selectedPhoto = null;
+let profileLoadRequest = 0;
 
 let profileData = {
     displayName: "Roman Yosi",
-    username: "bangxroman",
+    username: PUBLIC_USERNAME,
     bio: "Roman Yosi · Kreator video REAKSI.",
     photoURL: "",
     followersCount: 0,
@@ -438,14 +1028,7 @@ let profileData = {
 };
 
 // =====================================
-// PROFIL DEFAULT PUBLIK
-// =====================================
-
-const PUBLIC_USERNAME = "bangxroman";
-const PUBLIC_DISPLAY_NAME = "Roman Yosi";
-
-// =====================================
-// FORMAT USERNAME
+// UTILITAS
 // =====================================
 
 function formatUsername(name) {
@@ -459,13 +1042,11 @@ function validUsername(value) {
     return /^[a-z0-9._]{3,30}$/.test(value);
 }
 
-// =====================================
-// INISIAL NAMA
-// =====================================
-
 function getInitials(name) {
     const words = String(name || "RY")
-        .trim().split(/\s+/).filter(Boolean);
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
 
     if (words.length > 1) {
         return (words[0][0] + words[1][0]).toUpperCase();
@@ -474,9 +1055,10 @@ function getInitials(name) {
     return (words[0] || "RY").substring(0, 2).toUpperCase();
 }
 
-// =====================================
-// URL MEDIA SOSIAL
-// =====================================
+function formatNumber(number) {
+    return new Intl.NumberFormat("id-ID")
+        .format(Number(number) || 0);
+}
 
 function safeUrl(value) {
     let s = String(value || "").trim();
@@ -500,8 +1082,47 @@ function safeUrl(value) {
     }
 }
 
+function getVideoTime(data) {
+    if (data.createdAt && typeof data.createdAt.toMillis === "function") {
+        return data.createdAt.toMillis();
+    }
+
+    if (data.createdAt instanceof Date) {
+        return data.createdAt.getTime();
+    }
+
+    if (typeof data.createdAt === "number") {
+        return data.createdAt;
+    }
+
+    return 0;
+}
+
+function normalizeHashtags(value) {
+    if (Array.isArray(value)) {
+        return value.join(" ");
+    }
+
+    return String(value || "");
+}
+
+function getVideoLink(data) {
+    const url = new URL("profile.html", window.location.href);
+    url.hash = "video-" + encodeURIComponent(data.documentId);
+    return url.href;
+}
+
+function isVideoOwner(data) {
+    return Boolean(
+        currentUser &&
+        data &&
+        data.uid &&
+        data.uid === currentUser.uid
+    );
+}
+
 // =====================================
-// TAMPILKAN FOTO PROFIL
+// FOTO PROFIL
 // =====================================
 
 function renderAvatar(element, name, photoURL) {
@@ -511,9 +1132,11 @@ function renderAvatar(element, name, photoURL) {
         const img = document.createElement("img");
         img.src = photoURL;
         img.alt = "Foto profil";
+
         img.onerror = function() {
             element.textContent = getInitials(name);
         };
+
         element.appendChild(img);
     } else {
         element.textContent = getInitials(name);
@@ -521,12 +1144,12 @@ function renderAvatar(element, name, photoURL) {
 }
 
 // =====================================
-// TAMPILKAN DATA PROFIL
+// RENDER PROFIL
 // =====================================
 
 function renderProfile() {
-    profileDisplayName.textContent = profileData.displayName;
-    profileUsername.textContent = "@" + profileData.username;
+    profileDisplayName.textContent = profileData.displayName || "Pengguna";
+    profileUsername.textContent = "@" + (profileData.username || PUBLIC_USERNAME);
     profileBio.textContent = profileData.bio || "";
 
     renderAvatar(
@@ -535,16 +1158,10 @@ function renderProfile() {
         profileData.photoURL
     );
 
-    followersCount.textContent = formatNumber(
-        profileData.followersCount || 0
-    );
+    followersCount.textContent = formatNumber(profileData.followersCount || 0);
 
     renderSocialLinks();
 }
-
-// =====================================
-// TAMPILKAN MEDIA SOSIAL
-// =====================================
 
 function renderSocialLinks() {
     socialLinks.replaceChildren();
@@ -571,34 +1188,6 @@ function renderSocialLinks() {
 
         socialLinks.appendChild(link);
     });
-}
-
-// =====================================
-// WAKTU VIDEO
-// =====================================
-
-function getVideoTime(data) {
-    if (data.createdAt && typeof data.createdAt.toMillis === "function") {
-        return data.createdAt.toMillis();
-    }
-
-    if (data.createdAt instanceof Date) {
-        return data.createdAt.getTime();
-    }
-
-    if (typeof data.createdAt === "number") {
-        return data.createdAt;
-    }
-
-    return 0;
-}
-
-// =====================================
-// FORMAT ANGKA
-// =====================================
-
-function formatNumber(number) {
-    return new Intl.NumberFormat("id-ID").format(Number(number) || 0);
 }
 
 // =====================================
@@ -633,12 +1222,13 @@ function setProfileButtons(user) {
         loginLink.href = "login.html";
         loginLink.className = "primary";
         loginLink.textContent = "Masuk";
+
         profileButtons.appendChild(loginLink);
     }
 }
 
 // =====================================
-// MODAL EDIT PROFIL
+// EDIT PROFIL
 // =====================================
 
 function openEditModal() {
@@ -706,7 +1296,7 @@ editModal.addEventListener("click", function(event) {
 });
 
 // =====================================
-// PREVIEW FOTO PROFIL
+// PREVIEW FOTO
 // =====================================
 
 photoFile.addEventListener("change", function() {
@@ -750,7 +1340,7 @@ photoFile.addEventListener("change", function() {
 });
 
 // =====================================
-// UPLOAD FOTO KE CLOUDINARY
+// UPLOAD FOTO CLOUDINARY
 // =====================================
 
 async function uploadProfilePhoto(file) {
@@ -786,7 +1376,7 @@ async function uploadProfilePhoto(file) {
 }
 
 // =====================================
-// SIMPAN PROFIL FIRESTORE
+// SIMPAN PROFIL
 // =====================================
 
 saveProfileButton.addEventListener("click", saveProfile);
@@ -798,16 +1388,14 @@ async function saveProfile() {
     }
 
     const displayName = document
-        .getElementById("editDisplayName")
-        .value.trim();
+        .getElementById("editDisplayName").value.trim();
 
     const username = formatUsername(
         document.getElementById("editUsername").value
     );
 
     const bio = document
-        .getElementById("editBio")
-        .value.trim();
+        .getElementById("editBio").value.trim();
 
     if (!displayName) {
         alert("Nama tampilan wajib diisi.");
@@ -850,10 +1438,10 @@ async function saveProfile() {
 
         const updatedProfile = {
             uid: currentUser.uid,
-            displayName: displayName,
-            username: username,
-            bio: bio,
-            photoURL: photoURL,
+            displayName,
+            username,
+            bio,
+            photoURL,
             socialLinks: socialLinksData,
             followersCount: Number(profileData.followersCount) || 0,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -861,7 +1449,7 @@ async function saveProfile() {
 
         await db.collection("users")
             .doc(currentUser.uid)
-            .set(updatedProfile, { merge: true });
+            .set(updatedProfile, {merge:true});
 
         profileData = {
             ...profileData,
@@ -871,14 +1459,13 @@ async function saveProfile() {
 
         renderProfile();
 
-        // Perbarui nama akun Firebase juga.
         try {
             await currentUser.updateProfile({
-                displayName: displayName,
+                displayName,
                 photoURL: photoURL || null
             });
         } catch (authError) {
-            console.warn("Nama profil Firebase belum diperbarui:", authError);
+            console.warn("Profil Auth belum diperbarui:", authError);
         }
 
         editStatus.textContent = "Profil berhasil disimpan!";
@@ -901,10 +1488,12 @@ async function saveProfile() {
 }
 
 // =====================================
-// MEMUAT PROFIL DARI FIRESTORE
+// MEMUAT PROFIL FIRESTORE
 // =====================================
 
 async function loadUserProfile(user) {
+    const requestId = ++profileLoadRequest;
+
     const defaultName =
         user.displayName ||
         (user.email ? user.email.split("@")[0] : "pengguna");
@@ -928,6 +1517,8 @@ async function loadUserProfile(user) {
     try {
         const doc = await db.collection("users").doc(user.uid).get();
 
+        if (requestId !== profileLoadRequest) return;
+
         if (doc.exists) {
             const data = doc.data();
 
@@ -944,6 +1535,8 @@ async function loadUserProfile(user) {
         }
 
     } catch (error) {
+        if (requestId !== profileLoadRequest) return;
+
         console.error("Gagal membaca profil:", error);
         profileData = defaults;
     }
@@ -969,19 +1562,21 @@ function showLoading(message) {
 // =====================================
 
 function openVideo(data) {
+    if (!data || !data.videoUrl || !data.documentId) return;
+
+    currentVideo = data;
+    currentShareUrl = getVideoLink(data);
+
     modalVideo.pause();
     modalVideo.src = data.videoUrl;
 
     modalTitle.textContent = data.title || "Video REAKSI";
 
-    modalCaption.textContent =
-        (data.description || data.caption || "") +
-        (data.hashtags ? " " + data.hashtags : "");
+    const description = data.description || data.caption || "";
+    const hashtags = normalizeHashtags(data.hashtags);
 
-    currentShareUrl =
-        window.location.origin +
-        window.location.pathname.replace(/profile\.html$/, "index.html") +
-        "#video-" + encodeURIComponent(data.documentId);
+    modalCaption.textContent =
+        [description, hashtags].filter(Boolean).join(" ");
 
     videoModal.classList.add("show");
     modalVideo.load();
@@ -996,10 +1591,16 @@ function openVideo(data) {
 // =====================================
 
 function closeVideo() {
+    closeShareMenu();
+    closeEditVideoModal();
+
     modalVideo.pause();
     modalVideo.removeAttribute("src");
     modalVideo.load();
+
     videoModal.classList.remove("show");
+    currentVideo = null;
+    currentShareUrl = "";
 }
 
 document.getElementById("modalClose")
@@ -1010,32 +1611,380 @@ videoModal.addEventListener("click", function(event) {
 });
 
 // =====================================
-// BAGIKAN VIDEO
+// MENU BAGIKAN
 // =====================================
 
-document.getElementById("modalShare")
-    .addEventListener("click", async function() {
-        if (!currentShareUrl) return;
+function openShareMenu(data) {
+    if (!data) return;
 
-        try {
-            if (navigator.share) {
+    currentVideo = data;
+    currentShareUrl = getVideoLink(data);
+
+    ownerVideoActions.hidden = !isVideoOwner(data);
+
+    shareOverlay.classList.add("show");
+}
+
+function closeShareMenu() {
+    shareOverlay.classList.remove("show");
+}
+
+document.getElementById("modalShare")
+    .addEventListener("click", function() {
+        if (!currentVideo) return;
+        openShareMenu(currentVideo);
+    });
+
+document.getElementById("closeShare")
+    .addEventListener("click", closeShareMenu);
+
+shareOverlay.addEventListener("click", function(event) {
+    if (event.target === shareOverlay) closeShareMenu();
+});
+
+// =====================================
+// SALIN LINK
+// =====================================
+
+async function copyVideoLink() {
+    if (!currentVideo) return;
+
+    const link = getVideoLink(currentVideo);
+
+    try {
+        await navigator.clipboard.writeText(link);
+        alert("Tautan video berhasil disalin.");
+    } catch (error) {
+        prompt("Salin tautan video ini:", link);
+    }
+}
+
+document.getElementById("shareCopy")
+    .addEventListener("click", copyVideoLink);
+
+// =====================================
+// BAGIKAN SOSIAL MEDIA
+// =====================================
+
+function openShareUrl(url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+document.getElementById("shareWhatsApp")
+    .addEventListener("click", function() {
+        if (!currentVideo) return;
+
+        const link = getVideoLink(currentVideo);
+
+        openShareUrl(
+            "https://wa.me/?text=" +
+            encodeURIComponent("Lihat video ini di REAKSI: " + link)
+        );
+    });
+
+document.getElementById("shareFacebook")
+    .addEventListener("click", function() {
+        if (!currentVideo) return;
+
+        const link = getVideoLink(currentVideo);
+
+        openShareUrl(
+            "https://www.facebook.com/sharer/sharer.php?u=" +
+            encodeURIComponent(link)
+        );
+    });
+
+document.getElementById("shareTelegram")
+    .addEventListener("click", function() {
+        if (!currentVideo) return;
+
+        const link = getVideoLink(currentVideo);
+
+        openShareUrl(
+            "https://t.me/share/url?url=" +
+            encodeURIComponent(link) +
+            "&text=" +
+            encodeURIComponent("Lihat video ini di REAKSI")
+        );
+    });
+
+document.getElementById("shareMore")
+    .addEventListener("click", async function() {
+        if (!currentVideo) return;
+
+        const link = getVideoLink(currentVideo);
+
+        if (navigator.share) {
+            try {
                 await navigator.share({
-                    title: "Video REAKSI",
+                    title: currentVideo.title || "Video REAKSI",
                     text: "Lihat video ini di REAKSI.",
-                    url: currentShareUrl
+                    url: link
                 });
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(currentShareUrl);
-                alert("Link video berhasil disalin.");
-            } else {
-                prompt("Salin link video ini:", currentShareUrl);
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Gagal membagikan:", error);
+                }
             }
-        } catch (error) {
-            if (error.name !== "AbortError") {
-                console.error("Gagal membagikan video:", error);
-            }
+        } else {
+            await copyVideoLink();
         }
     });
+
+// =====================================
+// EDIT VIDEO
+// =====================================
+
+function openEditVideoModal() {
+    if (!currentVideo || !isVideoOwner(currentVideo)) {
+        alert("Anda tidak memiliki izin mengedit video ini.");
+        return;
+    }
+
+    document.getElementById("videoEditTitle").value =
+        currentVideo.title || "";
+
+    document.getElementById("videoEditDescription").value =
+        currentVideo.description || currentVideo.caption || "";
+
+    document.getElementById("videoEditHashtags").value =
+        normalizeHashtags(currentVideo.hashtags);
+
+    videoEditStatus.textContent = "";
+    videoEditStatus.className = "edit-status";
+
+    closeShareMenu();
+    editVideoModal.classList.add("show");
+}
+
+function closeEditVideoModal() {
+    editVideoModal.classList.remove("show");
+}
+
+document.getElementById("actionEditVideo")
+    .addEventListener("click", openEditVideoModal);
+
+document.getElementById("closeEditVideo")
+    .addEventListener("click", closeEditVideoModal);
+
+document.getElementById("cancelVideoEdit")
+    .addEventListener("click", closeEditVideoModal);
+
+editVideoModal.addEventListener("click", function(event) {
+    if (event.target === editVideoModal) {
+        closeEditVideoModal();
+    }
+});
+
+saveVideoEditButton.addEventListener("click", saveVideoChanges);
+
+async function saveVideoChanges() {
+    if (!currentVideo || !currentUser || !isVideoOwner(currentVideo)) {
+        alert("Anda tidak memiliki izin mengubah video ini.");
+        return;
+    }
+
+    const title = document.getElementById("videoEditTitle").value.trim();
+
+    const description = document
+        .getElementById("videoEditDescription").value.trim();
+
+    const hashtagText = document
+        .getElementById("videoEditHashtags").value.trim();
+
+    if (!title) {
+        alert("Judul video wajib diisi.");
+        return;
+    }
+
+    const hashtags = hashtagText
+        .split(/\s+/)
+        .filter(Boolean);
+
+    saveVideoEditButton.disabled = true;
+    saveVideoEditButton.textContent = "Menyimpan...";
+
+    videoEditStatus.textContent = "Memeriksa kepemilikan video...";
+    videoEditStatus.className = "edit-status";
+
+    try {
+        const videoRef = db.collection("videos")
+            .doc(currentVideo.documentId);
+
+        const videoDoc = await videoRef.get();
+
+        if (!videoDoc.exists) {
+            throw new Error("Video tidak ditemukan.");
+        }
+
+        const storedData = videoDoc.data();
+
+        if (storedData.uid !== currentUser.uid) {
+            throw new Error("Video bukan milik akun Anda.");
+        }
+
+        await videoRef.update({
+            title: title,
+            description: description,
+            hashtags: hashtags,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        currentVideo.title = title;
+        currentVideo.description = description;
+        currentVideo.caption = description;
+        currentVideo.hashtags = hashtags;
+
+        modalTitle.textContent = title;
+        modalCaption.textContent =
+            [description, hashtags.join(" ")].filter(Boolean).join(" ");
+
+        closeEditVideoModal();
+
+        await loadProfileVideos(currentUser);
+
+        alert("Video berhasil diperbarui.");
+
+    } catch (error) {
+        console.error("Edit video gagal:", error);
+
+        videoEditStatus.textContent =
+            error.message || "Gagal menyimpan perubahan video.";
+
+        videoEditStatus.className = "edit-status error";
+
+    } finally {
+        saveVideoEditButton.disabled = false;
+        saveVideoEditButton.textContent = "Simpan perubahan";
+    }
+}
+
+// =====================================
+// DOWNLOAD VIDEO
+// =====================================
+
+document.getElementById("actionDownloadVideo")
+    .addEventListener("click", downloadCurrentVideo);
+
+async function downloadCurrentVideo() {
+    if (!currentVideo || !currentVideo.videoUrl) {
+        alert("Alamat video tidak ditemukan.");
+        return;
+    }
+
+    const videoUrl = currentVideo.videoUrl;
+
+    closeShareMenu();
+
+    try {
+        const response = await fetch(videoUrl);
+
+        if (!response.ok) {
+            throw new Error("Video tidak dapat diunduh langsung.");
+        }
+
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = "reaksi-video-" + currentVideo.documentId + ".mp4";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function() {
+            URL.revokeObjectURL(blobUrl);
+        }, 30000);
+
+    } catch (error) {
+        console.warn("Download langsung tidak tersedia:", error);
+
+        alert("Browser tidak mengizinkan unduhan langsung. Video akan dibuka agar dapat disimpan secara manual.");
+
+        window.open(videoUrl, "_blank", "noopener,noreferrer");
+    }
+}
+
+// =====================================
+// HAPUS VIDEO
+// =====================================
+
+document.getElementById("actionDeleteVideo")
+    .addEventListener("click", deleteCurrentVideo);
+
+async function deleteCurrentVideo() {
+    if (!currentVideo || !currentUser || !isVideoOwner(currentVideo)) {
+        alert("Anda tidak memiliki izin menghapus video ini.");
+        return;
+    }
+
+    const videoToDelete = currentVideo;
+
+    const confirmation = confirm(
+        "Hapus video ini dari REAKSI?\n\n" +
+        "Video tidak akan tampil lagi di profil setelah dihapus."
+    );
+
+    if (!confirmation) return;
+
+    const secondConfirmation = confirm(
+        "Apakah Anda benar-benar yakin ingin menghapus video ini?"
+    );
+
+    if (!secondConfirmation) return;
+
+    const deleteButton = document.getElementById("actionDeleteVideo");
+    deleteButton.disabled = true;
+
+    try {
+        const videoRef = db.collection("videos")
+            .doc(videoToDelete.documentId);
+
+        const videoDoc = await videoRef.get();
+
+        if (!videoDoc.exists) {
+            throw new Error("Video sudah tidak ditemukan.");
+        }
+
+        const storedData = videoDoc.data();
+
+        if (storedData.uid !== currentUser.uid) {
+            throw new Error("Anda bukan pemilik video ini.");
+        }
+
+        await videoRef.delete();
+
+        currentVideos = currentVideos.filter(function(item) {
+            return item.documentId !== videoToDelete.documentId;
+        });
+
+        closeShareMenu();
+        closeVideo();
+
+        displayVideos(currentVideos);
+
+        profileStatus.textContent =
+            currentVideos.length + " video dipublikasikan";
+
+        alert(
+            "Video berhasil dihapus dari REAKSI.\n\n" +
+            "Catatan: file video di Cloudinary belum dihapus."
+        );
+
+    } catch (error) {
+        console.error("Gagal menghapus video:", error);
+
+        alert(
+            "Gagal menghapus video: " +
+            (error.message || error.code || "Kesalahan")
+        );
+
+    } finally {
+        deleteButton.disabled = false;
+    }
+}
 
 // =====================================
 // TAMPILKAN VIDEO
@@ -1044,6 +1993,7 @@ document.getElementById("modalShare")
 function displayVideos(videos) {
     profileVideos.replaceChildren();
     videoEmpty.style.display = "none";
+
     currentVideos = videos;
 
     let totalLikes = 0;
@@ -1077,7 +2027,7 @@ function displayVideos(videos) {
 
         const hashtags = document.createElement("div");
         hashtags.className = "video-hashtags";
-        hashtags.textContent = data.hashtags || "";
+        hashtags.textContent = normalizeHashtags(data.hashtags);
 
         const views = document.createElement("div");
         views.className = "video-views";
@@ -1096,6 +2046,24 @@ function displayVideos(videos) {
                 openVideo(data);
             }
         });
+
+        // Tombol titik tiga hanya untuk pemilik video.
+        if (isVideoOwner(data)) {
+            const menuButton = document.createElement("button");
+
+            menuButton.type = "button";
+            menuButton.className = "video-card-menu";
+            menuButton.textContent = "⋮";
+            menuButton.setAttribute("aria-label", "Menu video");
+
+            menuButton.addEventListener("click", function(event) {
+                event.stopPropagation();
+                openVideo(data);
+                openShareMenu(data);
+            });
+
+            card.appendChild(menuButton);
+        }
 
         video.onerror = function() {
             console.error("Video gagal diputar:", data.videoUrl);
@@ -1124,6 +2092,7 @@ function displayVideos(videos) {
             link.href = "upload.html";
             link.className = "video-empty-action";
             link.textContent = "＋ Posting Video";
+
             videoEmpty.appendChild(link);
         }
 
@@ -1132,7 +2101,7 @@ function displayVideos(videos) {
 }
 
 // =====================================
-// FILTER VIDEO VALID
+// FILTER VIDEO PUBLISHED
 // =====================================
 
 function getPublishedVideos(snapshot) {
@@ -1144,7 +2113,7 @@ function getPublishedVideos(snapshot) {
         if (
             data.status === "published" &&
             typeof data.videoUrl === "string" &&
-            data.videoUrl.startsWith("https://")
+            /^https:\/\//i.test(data.videoUrl)
         ) {
             videos.push({
                 ...data,
@@ -1165,8 +2134,6 @@ function getPublishedVideos(snapshot) {
 // =====================================
 
 async function loadUserVideos(user, requestId) {
-    console.log("UID akun login:", user.uid);
-
     const snapshot = await db
         .collection("videos")
         .where("uid", "==", user.uid)
@@ -1174,18 +2141,19 @@ async function loadUserVideos(user, requestId) {
 
     if (requestId !== loadRequest) return;
 
-    console.log("Jumlah dokumen ditemukan:", snapshot.size);
-
     const videos = getPublishedVideos(snapshot);
+
     displayVideos(videos);
 
     profileStatus.className = "profile-message";
-    profileStatus.textContent = videos.length + " video dipublikasikan";
+    profileStatus.textContent =
+        videos.length + " video dipublikasikan";
 
     if (videos.length === 0) {
         videoEmpty.textContent =
             "Dokumen akun ditemukan: " + snapshot.size +
             ". Belum ada video berstatus published.";
+
         videoEmpty.style.display = "block";
     }
 }
@@ -1202,16 +2170,17 @@ async function loadPublicVideos(requestId) {
 
     if (requestId !== loadRequest) return;
 
-    console.log("Jumlah video publik ditemukan:", snapshot.size);
-
     const videos = getPublishedVideos(snapshot);
+
     displayVideos(videos);
 
     profileStatus.className = "profile-message";
     profileStatus.textContent = videos.length + " video publik";
 
     if (videos.length === 0) {
-        videoEmpty.textContent = "Belum ada video publik untuk akun ini.";
+        videoEmpty.textContent =
+            "Belum ada video publik untuk akun ini.";
+
         videoEmpty.style.display = "block";
     }
 }
@@ -1231,28 +2200,55 @@ async function loadProfileVideos(user) {
         } else {
             await loadPublicVideos(requestId);
         }
+
     } catch (error) {
         if (requestId !== loadRequest) return;
 
         console.error("Kesalahan Firestore:", error);
 
-        profileStatus.className = "profile-message profile-error";
+        profileStatus.className =
+            "profile-message profile-error";
 
         if (error.code === "permission-denied") {
             profileStatus.textContent =
                 "Akses Firestore ditolak. Periksa Firestore Rules.";
+
         } else if (error.code === "failed-precondition") {
             profileStatus.textContent =
                 "Firestore meminta indeks tambahan. Periksa Console.";
+
         } else {
             profileStatus.textContent =
-                "Gagal memuat video: " + (error.code || error.message);
+                "Gagal memuat video: " +
+                (error.code || error.message);
         }
 
         videoEmpty.textContent =
             "Video belum dapat ditampilkan. Silakan coba muat ulang.";
 
         videoEmpty.style.display = "block";
+    }
+}
+
+// =====================================
+// BUKA VIDEO DARI TAUTAN
+// =====================================
+
+function openVideoFromHash() {
+    const hash = window.location.hash;
+
+    if (!hash.startsWith("#video-")) return;
+
+    const documentId = decodeURIComponent(
+        hash.substring("#video-".length)
+    );
+
+    const video = currentVideos.find(function(item) {
+        return item.documentId === documentId;
+    });
+
+    if (video) {
+        openVideo(video);
     }
 }
 
@@ -1271,7 +2267,8 @@ auth.onAuthStateChanged(async function(user) {
         await loadUserProfile(user);
 
         if (currentUser && currentUser.uid === user.uid) {
-            loadProfileVideos(user);
+            await loadProfileVideos(user);
+            openVideoFromHash();
         }
 
         console.log("Akun berhasil login:", user.uid);
@@ -1295,7 +2292,27 @@ auth.onAuthStateChanged(async function(user) {
 
         renderProfile();
         setProfileButtons(null);
-        loadProfileVideos(null);
+
+        await loadProfileVideos(null);
+        openVideoFromHash();
+    }
+});
+
+// =====================================
+// TUTUP MODAL DENGAN ESCAPE
+// =====================================
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        if (editVideoModal.classList.contains("show")) {
+            closeEditVideoModal();
+        } else if (shareOverlay.classList.contains("show")) {
+            closeShareMenu();
+        } else if (editModal.classList.contains("show")) {
+            closeEditModal();
+        } else if (videoModal.classList.contains("show")) {
+            closeVideo();
+        }
     }
 });
 
