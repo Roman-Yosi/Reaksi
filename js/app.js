@@ -1,77 +1,44 @@
 // =====================================
-// REAKSI - MAIN JAVASCRIPT
+// BAGIKAN VIDEO - PANEL REAKSI
 // =====================================
 
+function closeSharePanel() {
+    const overlay = document.getElementById("reaksiShareOverlay");
 
-// =====================================
-// FIREBASE CONNECTION
-// =====================================
-
-function getFirebaseServices() {
-
-    if (typeof firebase === "undefined" || !firebase.apps.length) {
-        console.error("Firebase belum diinisialisasi.");
-        return null;
+    if (overlay) {
+        overlay.classList.remove("show");
     }
+}
 
+function addShareOption(container, label, icon, extraClass, callback) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "share-option";
+
+    const iconElement = document.createElement("span");
+    iconElement.className = "share-icon " + (extraClass || "");
+    iconElement.textContent = icon;
+
+    const text = document.createElement("span");
+    text.textContent = label;
+
+    button.appendChild(iconElement);
+    button.appendChild(text);
+
+    button.addEventListener("click", callback);
+
+    container.appendChild(button);
+}
+
+async function copyShareLink(link) {
     try {
-
-        // Gunakan koneksi yang sudah tersedia.
-        window.db = window.db || firebase.firestore();
-        window.auth = window.auth || firebase.auth();
-
-        return {
-            db: window.db,
-            auth: window.auth
-        };
-
+        await navigator.clipboard.writeText(link);
+        alert("Link video berhasil disalin!");
     } catch (error) {
-
-        console.error("Gagal mengakses Firebase:", error);
-        return null;
-
+        window.prompt("Salin link video berikut:", link);
     }
-
 }
-
-
-// =====================================
-// LIKE VIDEO
-// =====================================
-
-function likeVideo(button) {
-
-    if (!button) return;
-
-    const count = button.querySelector("small");
-
-    if (!count) return;
-
-    const liked = button.classList.toggle("liked");
-
-    let number = parseInt(count.textContent) || 0;
-
-    count.textContent = liked
-        ? number + 1
-        : Math.max(0, number - 1);
-
-}
-
-
-// =====================================
-// KOMENTAR VIDEO
-// =====================================
-
-function showComment() {
-
-    alert("Fitur komentar REAKSI akan segera hadir.");
-
-}
-
-
-// =====================================
-// BAGIKAN VIDEO
-// =====================================
 
 async function shareVideo(videoData) {
 
@@ -81,208 +48,159 @@ async function shareVideo(videoData) {
         shareUrl.hash = "video-" + videoData.id;
     }
 
-    const data = {
+    const videoLink = shareUrl.href;
 
-        title: videoData && videoData.title
-            ? videoData.title
-            : "REAKSI",
+    const title = videoData && videoData.title
+        ? videoData.title
+        : "Video REAKSI";
 
-        text: "Lihat video menarik di REAKSI!",
+    let overlay = document.getElementById("reaksiShareOverlay");
 
-        url: shareUrl.href
+    if (!overlay) {
 
-    };
+        overlay = document.createElement("div");
+        overlay.id = "reaksiShareOverlay";
+        overlay.className = "share-overlay";
 
-    try {
+        const panel = document.createElement("div");
+        panel.className = "share-panel";
+
+        panel.innerHTML = `
+            <div class="share-header">
+                <h3>Bagikan ke</h3>
+                <button type="button" class="share-close"
+                    aria-label="Tutup">×</button>
+            </div>
+
+            <div class="share-grid" id="reaksiShareGrid"></div>
+
+            <div class="share-divider"></div>
+
+            <p class="share-section-title">Bagikan tautan video</p>
+
+            <div class="share-grid" id="reaksiShareActions"></div>
+        `;
+
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener("click", function(event) {
+            if (event.target === overlay) {
+                closeSharePanel();
+            }
+        });
+
+        panel.querySelector(".share-close").addEventListener(
+            "click",
+            closeSharePanel
+        );
+
+    }
+
+    const grid = document.getElementById("reaksiShareGrid");
+    const actions = document.getElementById("reaksiShareActions");
+
+    grid.innerHTML = "";
+    actions.innerHTML = "";
+
+    addShareOption(grid, "WhatsApp", "W", "whatsapp", function() {
+        window.open(
+            "https://wa.me/?text=" +
+            encodeURIComponent(title + " " + videoLink),
+            "_blank"
+        );
+    });
+
+    addShareOption(grid, "Facebook", "f", "facebook", function() {
+        window.open(
+            "https://www.facebook.com/sharer/sharer.php?u=" +
+            encodeURIComponent(videoLink),
+            "_blank"
+        );
+    });
+
+    addShareOption(grid, "Telegram", "➤", "telegram", function() {
+        window.open(
+            "https://t.me/share/url?url=" +
+            encodeURIComponent(videoLink) +
+            "&text=" + encodeURIComponent(title),
+            "_blank"
+        );
+    });
+
+    addShareOption(grid, "X", "𝕏", "xbrand", function() {
+        window.open(
+            "https://twitter.com/intent/tweet?text=" +
+            encodeURIComponent(title) +
+            "&url=" + encodeURIComponent(videoLink),
+            "_blank"
+        );
+    });
+
+    addShareOption(grid, "Instagram", "◎", "instagram", async function() {
+        await copyShareLink(videoLink);
+        window.open("https://www.instagram.com/", "_blank");
+    });
+
+    addShareOption(actions, "Salin tautan", "🔗", "", function() {
+        copyShareLink(videoLink);
+    });
+
+    addShareOption(actions, "Unduh video", "↓", "", function() {
+
+        if (videoData && videoData.videoUrl) {
+
+            const link = document.createElement("a");
+
+            link.href = videoData.videoUrl;
+            link.download = "reaksi-video.mp4";
+            link.target = "_blank";
+            link.rel = "noopener";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+        } else {
+            alert("Alamat video tidak tersedia.");
+        }
+
+    });
+
+    addShareOption(actions, "Lainnya", "•••", "", async function() {
 
         if (navigator.share) {
 
-            await navigator.share(data);
-
-        } else if (navigator.clipboard) {
-
-            await navigator.clipboard.writeText(data.url);
-
-            alert("Link video berhasil disalin!");
-
-        } else {
-
-            window.prompt("Salin link video:", data.url);
-
-        }
-
-    } catch (error) {
-
-        if (error.name !== "AbortError") {
-            console.error("Gagal membagikan video:", error);
-        }
-
-    }
-
-}
-
-
-// =====================================
-// PEMERIKSAAN FIREBASE
-// =====================================
-
-function checkFirebase() {
-
-    const services = getFirebaseServices();
-
-    if (!services) {
-        return false;
-    }
-
-    console.log("Firebase REAKSI berhasil terhubung.");
-
-    // Jangan memasang listener berulang kali.
-    if (window.reaksiAuthListenerStarted) {
-        return true;
-    }
-
-    window.reaksiAuthListenerStarted = true;
-
-    services.auth.onAuthStateChanged(function(user) {
-
-        if (user) {
-
-            console.log(
-                "Pengguna REAKSI masuk:",
-                user.uid
-            );
+            try {
+                await navigator.share({
+                    title: title,
+                    text: "Lihat video menarik di REAKSI!",
+                    url: videoLink
+                });
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Gagal membagikan:", error);
+                }
+            }
 
         } else {
-
-            console.log("Pengguna belum login.");
-
+            copyShareLink(videoLink);
         }
 
     });
 
-    return true;
-
+    overlay.classList.add("show");
 }
 
 
 // =====================================
-// PEMERIKSAAN FIRESTORE
+// TUTUP PANEL DENGAN TOMBOL ESC
 // =====================================
 
-// Feed video sudah dimuat oleh index.html.
-// Fungsi ini hanya memeriksa koneksi Firestore,
-// bukan membuat daftar video kedua.
+document.addEventListener("keydown", function(event) {
 
-async function loadVideos() {
-
-    const services = getFirebaseServices();
-
-    if (!services) {
-        console.warn("Firestore belum tersedia.");
-        return;
+    if (event.key === "Escape") {
+        closeSharePanel();
     }
-
-    try {
-
-        const snapshot = await services.db
-            .collection("videos")
-            .where("status", "==", "published")
-            .limit(20)
-            .get();
-
-        console.log(
-            "Jumlah video publik REAKSI:",
-            snapshot.size
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Pemeriksaan Firestore gagal:",
-            error
-        );
-
-    }
-
-}
-
-
-// =====================================
-// SISTEM VIDEO
-// =====================================
-
-// Autoplay dan feed dikelola oleh index.html.
-// Tidak membuat IntersectionObserver kedua.
-
-function setupVideos() {
-
-    console.log(
-        "Sistem video REAKSI siap."
-    );
-
-}
-
-
-// =====================================
-// SERVICE WORKER
-// =====================================
-
-if ("serviceWorker" in navigator) {
-
-    window.addEventListener("load", function() {
-
-        navigator.serviceWorker.register("./sw.js")
-
-            .then(function(registration) {
-
-                console.log(
-                    "Service Worker REAKSI aktif:",
-                    registration.scope
-                );
-
-            })
-
-            .catch(function(error) {
-
-                console.error(
-                    "Service Worker gagal:",
-                    error
-                );
-
-            });
-
-    });
-
-}
-
-
-// =====================================
-// INISIALISASI
-// =====================================
-
-document.addEventListener("DOMContentLoaded", function() {
-
-    checkFirebase();
-
-    // Pemeriksaan tambahan hanya pada halaman Beranda.
-    // Tidak menggandakan tampilan feed.
-
-    if (document.getElementById("videoFeed")) {
-        loadVideos();
-    }
-
-    setupVideos();
 
 });
-
-
-// =====================================
-// FUNGSI GLOBAL
-// =====================================
-
-window.likeVideo = likeVideo;
-window.showComment = showComment;
-window.shareVideo = shareVideo;
-window.checkFirebase = checkFirebase;
-window.loadVideos = loadVideos;
-window.setupVideos = setupVideos;
